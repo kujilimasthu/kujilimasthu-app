@@ -29,12 +29,13 @@ const POSES = [
 const SUPPORT_EMAIL = 'support@kujilimasthu.com';
 
 // ---------- persistence ----------
-let db = { users: [], swipes: [], messages: [], reports: [], blocks: [], sessions: {} };
+let db = { users: [], swipes: [], messages: [], reports: [], blocks: [], sessions: {}, passwordResets: [] };
 function loadDb() {
   try {
     const raw = fs.readFileSync(DATA_FILE, 'utf8');
     const parsed = JSON.parse(raw);
     db = Object.assign(db, parsed);
+    if (!Array.isArray(db.passwordResets)) db.passwordResets = [];
   } catch (e) {
     if (e.code !== 'ENOENT') console.error('data load failed, starting empty:', e.message);
   }
@@ -108,6 +109,35 @@ function loginFailed(key) {
   r.count += 1;
   if (r.count >= 5) { r.until = Date.now() + 15 * 60 * 1000; r.count = 0; }
   loginFails.set(key, r);
+}
+
+// password reset: no email sending yet, so admin generates a one-time code
+// and tells the member. Only the code hash is stored; code expires in 30 min.
+const resetRequestFails = new Map();
+function resetRateLimited(key) {
+  const nowMs = Date.now();
+  const arr = (resetRequestFails.get(key) || []).filter((t) => nowMs - t < 60 * 60 * 1000);
+  resetRequestFails.set(key, arr);
+  return arr.length >= 5;
+}
+function resetRequested(key) {
+  const arr = resetRequestFails.get(key) || [];
+  arr.push(Date.now());
+  resetRequestFails.set(key, arr);
+}
+function hashResetCode(code, salt) {
+  return crypto.createHash('sha256').update(salt + ':' + String(code)).digest('hex');
+}
+function revokeSessions(userId, keepToken) {
+  for (const t of Object.keys(db.sessions)) {
+    if (db.sessions[t] === userId && t !== keepToken) delete db.sessions[t];
+  }
+}
+function setUserPassword(u, password) {
+  const made = makePassword(String(password));
+  u.salt = made.salt;
+  u.passHash = made.hash;
+  u.passwordChangedAt = now();
 }
 
 // admin sessions (in-memory; admin logs in again after a restart)
@@ -276,6 +306,62 @@ async function handleApi(req, res, url) {
     if (h.startsWith('Bearer ')) delete db.sessions[h.slice(7)];
     saveDb();
     return sendJson(res, 200, { ok: true });
+  }
+
+  if (p === '/api/password/forgot' && method === 'POST') {
+    const em = String(body.email || '').trim().toLowerCase();
+    const generic = { ok: true, message: 'If an account exists for this email, our team can give you a reset code. Please contact support@kujilimasthu.com from your registered email and mention you requested a password reset.' };
+    if (!em || resetRateLimited(em)) return sendJson(res, 200, generic);
+    resetRequested(em);
+    const u = db.users.find((x) => x.email === em);
+    if (u) {
+      const existing = db.passwordResets.find((r) => r.userId === u.id && !r.usedAt && !r.codeHash &&
+        Date.now() - new Date(r.createdAt).getTime() < 60 * 60 * 1000);
+      if (!existing) {
+        db.passwordResets.push({ id: id(), userId: u.id, createdAt: now(), codeHash: null, salt: null,
+          expiresAt: null, attempts: 0, usedAt: null, generatedAt: null });
+        saveDb();
+      }
+    }
+    return sendJson(res, 200, generic);
+  }
+
+  if (p === '/api/password/reset' && method === 'POST') {
+    const em = String(body.email || '').trim().toLowerCase();
+    const code = String(body.code || '').trim();
+    if (String(body.newPassword || '').length < 8) return sendJson(res, 400, { error: 'New password must be at least 8 characters.' });
+    const u = db.users.find((x) => x.email === em);
+    const invalid = () => sendJson(res, 400, { error: 'Invalid or expired reset code. Please ask our team for a new code.' });
+    if (!u || !/^\d{6}$/.test(code)) return invalid();
+    const r = db.passwordResets.filter((x) => x.userId === u.id && !x.usedAt && x.codeHash)
+      .sort((a, b) => new Date(b.generatedAt) - new Date(a.generatedAt))[0];
+    if (!r || new Date(r.expiresAt).getTime() < Date.now() || r.attempts >= 5) return invalid();
+    if (!safeEqual(hashResetCode(code, r.salt), r.codeHash)) {
+      r.attempts += 1;
+      saveDb();
+      return invalid();
+    }
+    r.usedAt = now();
+    setUserPassword(u, body.newPassword);
+    revokeSessions(u.id, null);
+    loginFails.delete(em);
+    saveDb();
+    return sendJson(res, 200, { ok: true, message: 'Password reset done. Please log in with your new password.' });
+  }
+
+  if (p === '/api/password/change' && method === 'POST') {
+    if (!user) return sendJson(res, 401, { error: 'Please log in.' });
+    if (!checkPassword(String(body.currentPassword || ''), user.salt, user.passHash)) {
+      return sendJson(res, 401, { error: 'Current password is wrong.' });
+    }
+    if (String(body.newPassword || '').length < 8) return sendJson(res, 400, { error: 'New password must be at least 8 characters.' });
+    if (String(body.newPassword) === String(body.currentPassword)) return sendJson(res, 400, { error: 'New password must be different from current password.' });
+    const h = req.headers.authorization || '';
+    const keep = h.startsWith('Bearer ') ? h.slice(7) : null;
+    setUserPassword(user, body.newPassword);
+    revokeSessions(user.id, keep);
+    saveDb();
+    return sendJson(res, 200, { ok: true, message: 'Password changed. Other devices have been logged out.' });
   }
 
   if (p === '/api/me' && method === 'GET') {
@@ -486,6 +572,33 @@ async function handleApi(req, res, url) {
       saveDb();
       return sendJson(res, 200, { ok: true, userId: u.id, premium: u.premium });
     }
+    if (p === '/api/admin/password-resets' && method === 'GET') {
+      const resets = db.passwordResets
+        .filter((r) => !r.usedAt && Date.now() - new Date(r.createdAt).getTime() < 24 * 60 * 60 * 1000)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .map((r) => {
+          const u = findUser(r.userId) || {};
+          return { id: r.id, userId: r.userId, name: u.name || '', email: u.email || '',
+            createdAt: r.createdAt, generatedAt: r.generatedAt, expiresAt: r.expiresAt,
+            hasCode: !!r.codeHash, attempts: r.attempts || 0 };
+        });
+      return sendJson(res, 200, { resets });
+    }
+    if (p === '/api/admin/password-reset-code' && method === 'POST') {
+      const u = findUser(body.userId);
+      if (!u) return sendJson(res, 404, { error: 'User not found.' });
+      // Invalidate any earlier unused codes for this member.
+      for (const old of db.passwordResets) if (old.userId === u.id && !old.usedAt) old.usedAt = now();
+      const code = String(crypto.randomInt(100000, 1000000));
+      const salt = crypto.randomBytes(16).toString('hex');
+      const r = { id: id(), userId: u.id, createdAt: now(), generatedAt: now(),
+        expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+        codeHash: hashResetCode(code, salt), salt, attempts: 0, usedAt: null };
+      db.passwordResets.push(r);
+      saveDb();
+      // Code returned once to authenticated admin only; never stored in plain text.
+      return sendJson(res, 200, { ok: true, userId: u.id, name: u.name, email: u.email, code, expiresAt: r.expiresAt });
+    }
     if (p === '/api/admin/reports' && method === 'GET') {
       const reports = db.reports.map((r) => Object.assign({}, r, {
         reporterName: (findUser(r.reporter) || {}).name || r.reporter,
@@ -499,6 +612,7 @@ async function handleApi(req, res, url) {
       db.users = db.users.filter((x) => x.id !== u.id);
       db.swipes = db.swipes.filter((s) => s.from !== u.id && s.to !== u.id);
       db.messages = db.messages.filter((m) => m.from !== u.id && m.to !== u.id);
+      db.passwordResets = db.passwordResets.filter((r) => r.userId !== u.id);
       for (const t of Object.keys(db.sessions)) if (db.sessions[t] === u.id) delete db.sessions[t];
       saveDb();
       return sendJson(res, 200, { ok: true });
