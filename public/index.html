@@ -89,6 +89,11 @@ figure{margin:0}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .hint{font-size:13px;color:var(--muted);line-height:1.55}
+a.btn{text-align:center;text-decoration:none}
+.upi{text-align:center;background:#1d0b33;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.upi img{width:220px;max-width:80%;height:auto;border-radius:12px;background:#fff}
+.upi .uid{font-size:17px;font-weight:800;word-break:break-all;margin:10px 0 2px}
+.upi ol{text-align:left;color:var(--muted);line-height:1.7;padding-left:22px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -513,6 +518,8 @@ async function renderLikes() {
     app.innerHTML = `${topbar()}<h1>Who liked you</h1>${errBox(e)}${bottomNav()}`;
   }
 }
+const UPI_ID = 'chinnuajesh@axl';
+const UPI_PAY_LINK = 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR';
 function premiumCard() {
   if (me.premium) return `<div class="okmsg">⭐ You are Premium. Enjoy unlimited swipes and see who liked you.</div>`;
   return `<div class="price">₹49<small>/month</small></div>
@@ -520,10 +527,26 @@ function premiumCard() {
     <li>Unlimited swipes</li><li>See who liked you</li><li>Voice-verified-only filter</li>
   </ul>
   ${me.premiumRequest
-    ? '<div class="okmsg">Premium requested ✅ We will contact you to complete payment and activate it.</div>'
-    : `<button class="btn" onclick="requestPremium()">Get Premium — ₹49/month</button>
-       <p class="hint">Online payment is being set up. Request Premium and our team will contact you to complete the ₹49 payment, then switch it on.</p>`}`;
+    ? '<div class="okmsg">Premium requested ✅ After paying, email your payment screenshot to support@kujilimasthu.com and we will verify and activate it.</div>'
+    : ''}
+  <div class="upi">
+    <div style="font-weight:800">Pay ₹49 by UPI</div>
+    <img src="/upi-qr.svg" alt="UPI QR code to pay ₹49 to Kujilimasthu">
+    <div class="uid">${UPI_ID}</div>
+    <button class="btn small ghost" onclick="copyUpi()">Copy UPI ID</button>
+    <a class="btn" href="${UPI_PAY_LINK}">Pay ₹49 with UPI app</a>
+    <ol>
+      <li>Scan the QR code, or tap the button above, and pay <b>₹49</b> (GPay / PhonePe / Paytm).</li>
+      <li>Email the payment screenshot to <a href="mailto:support@kujilimasthu.com?subject=${encodeURIComponent('Premium payment screenshot')}">support@kujilimasthu.com</a> from your registered email.</li>
+      <li>Tap the button below. We will verify your payment and switch on Premium.</li>
+    </ol>
+  </div>
+  <button class="btn" onclick="requestPremium()">${me.premiumRequest ? 'I have paid — request again' : 'I have paid — request Premium'}</button>`;
 }
+window.copyUpi = async function(){
+  try { await navigator.clipboard.writeText(UPI_ID); alert('UPI ID copied: ' + UPI_ID); }
+  catch(e){ alert('UPI ID: ' + UPI_ID); }
+};
 window.requestPremium = async function(){
   try {
     const d = await api('/api/premium/request', {body:{}});
