@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kujilimasthu - No Fake, Only Real Love</title>
+<meta name="description" content="Kujilimasthu dating app. 100% selfie-verified profiles. No Fake, Only Real Love. 18+ only.">
+<meta name="theme-color" content="#160a24">
+<link rel="icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#160a24;--card:#241038;--card2:#2e1547;--pink:#e91e7f;--violet:#8b3dff;--text:#f7f0ff;--muted:#c9b8e6;--line:#4a2a6b;--gold:#ffc24b;--ok:#2ecc71;--bad:#ff5a5a}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(900px 500px at 80% -10%,#4b1470 0,transparent 60%),radial-gradient(700px 500px at -10% 20%,#5c0f3d 0,transparent 55%),var(--bg);min-height:100dvh}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px calc(86px + env(safe-area-inset-bottom))}
+a{color:#ff8fb8}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;font-weight:700;font-size:16px;margin:10px 0}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.small{width:auto;padding:9px 16px;font-size:14px;display:inline-block;margin:4px 4px 4px 0}
+.btn.danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+input,select,textarea{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#1d0b33;color:var(--text);font:inherit;margin:6px 0 12px}
+label{font-size:14px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:12px 0}
+.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--pink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.hero{text-align:center;padding:34px 0 6px}
+.hero img{width:118px;height:118px;border-radius:28px;box-shadow:0 18px 50px rgba(233,30,127,.35)}
+.wordmark{font-size:38px;font-weight:900;letter-spacing:-.5px;margin:14px 0 2px}
+.wordmark span{color:var(--pink)}
+.tagline{font-size:19px;font-weight:700;margin:4px 0}
+.sub{color:var(--muted);line-height:1.55}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.badge{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;background:rgba(255,255,255,.04)}
+.tabs{display:flex;background:#1d0b33;border:1px solid var(--line);border-radius:16px;padding:4px;margin:16px 0}
+.tabs button{flex:1;padding:12px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-weight:700}
+.tabs button.on{background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff}
+.err{background:rgba(255,90,90,.13);border:1px solid var(--bad);color:#ffb3b3;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
+.okmsg{background:rgba(46,204,113,.13);border:1px solid var(--ok);color:#a9f0c5;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding:22px 0;line-height:2}
+.foot a{color:var(--muted)}
+.topbar{display:flex;align-items:center;gap:10px;padding:16px 0 4px}
+.topbar img{width:40px;height:40px;border-radius:11px}
+.topbar .wm{font-size:22px;font-weight:900}.topbar .wm span{color:var(--pink)}
+.topbar .sp{flex:1}
+.step{display:flex;gap:14px}.step .n{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--violet));display:flex;align-items:center;justify-content:center;font-weight:900}
+.preview{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin:10px 0;display:none}
+.pose{font-size:22px;font-weight:900;text-align:center;background:#1d0b33;border:1px dashed var(--pink);border-radius:16px;padding:18px;margin:12px 0}
+.deckwrap{position:relative;margin-top:12px}
+.swipecard{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.swipecard img.ph{width:100%;height:52dvh;min-height:340px;object-fit:cover;display:block;pointer-events:none}
+.swipecard .info{padding:16px 18px 18px}
+.swipecard h2{margin:0 0 4px;font-size:27px}
+.verified{color:var(--ok);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted)}
+.actions{display:flex;justify-content:center;gap:22px;margin:20px 0 6px}
+.act{width:68px;height:68px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:28px;color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.act.like{background:linear-gradient(135deg,var(--pink),var(--violet));border:0}
+.act.super{color:var(--gold);width:58px;height:58px;font-size:24px;align-self:center}
+.empty{text-align:center;padding:56px 20px;color:var(--muted);line-height:1.6}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(22,10,36,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20}
+.bottomnav .in{max-width:480px;margin:0 auto;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav button{flex:1;background:none;border:0;color:var(--muted);padding:11px 0 9px;font-size:11px;font-weight:700}
+.bottomnav button .ic{display:block;font-size:22px;margin-bottom:2px}
+.bottomnav button.on{color:#ff8fb8}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;color:var(--text)}
+.row img{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:none}
+.row .t{font-weight:800;font-size:17px}.row .s{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:290px}
+.chatbox{display:flex;flex-direction:column;gap:8px;padding:14px 0}
+.bubble{max-width:80%;padding:11px 15px;border-radius:18px;line-height:1.45;background:var(--card2);align-self:flex-start;border-bottom-left-radius:6px}
+.bubble.mine{background:linear-gradient(90deg,var(--pink),var(--violet));align-self:flex-end;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+.chatbar{position:fixed;left:0;right:0;bottom:0;background:rgba(22,10,36,.96);border-top:1px solid var(--line);z-index:21}
+.chatbar .in{max-width:480px;margin:0 auto;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.chatbar input{margin:0;flex:1}
+.chatbar button{flex:none;padding:0 22px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(10,4,20,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:22px}
+.modal .box{background:var(--card);border:1px solid var(--pink);border-radius:26px;padding:28px;text-align:center;max-width:400px;width:100%}
+.modal img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink)}
+.price{font-size:42px;font-weight:900}.price small{font-size:16px;color:var(--muted)}
+ul.tick{line-height:2;padding-left:22px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2 img{width:100%;height:210px;object-fit:cover;border-radius:14px}
+.grid2 figcaption{font-size:13px;color:var(--muted);text-align:center;padding:6px}
+figure{margin:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.hint{font-size:13px;color:var(--muted);line-height:1.55}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">Loading Kujilimasthu…</div></div>
+<div id="overlay"></div>
+<script>
+'use strict';
+const app = document.getElementById('app');
+const overlay = document.getElementById('overlay');
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return this['_'+k] || null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){ this['_'+k]=v; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){ delete this['_'+k]; } }
+};
+let token = store.get('kj_token');
+let me = null;
+let view = 'discover';
+let deck = [];
+let chatWith = null;
+let chatTimer = null;
+
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, opts={}) {
+  const headers = {'Content-Type':'application/json'};
+  const t = opts.admin ? sessionStorage.getItem('kj_admin') : token;
+  if (t) headers.Authorization = 'Bearer ' + t;
+  const r = await fetch(path, {method: opts.method || (opts.body ? 'POST' : 'GET'), headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined});
+  const data = await r.json().catch(()=>({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), {data, status:r.status});
+  return data;
+}
+function errBox(e){ return e ? `<div class="err">${esc(e.message||e)}</div>` : ''; }
+function footer(){
+  return `<div class="foot">18+ only · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds</a> · <a href="/grievance">Grievance</a><br>
+  support@kujilimasthu.com · © Kujilimasthu</div>`;
+}
+function topbar(){
+  return `<div class="topbar"><img src="/logo.webp" alt=""><div class="wm">kujili<span>masthu</span></div><div class="sp"></div>
+  ${me && me.premium ? '<span class="badge">⭐ Premium</span>' : ''}</div>`;
+}
+function bottomNav(){
+  const items = [['discover','🔥','Discover'],['matches','💬','Matches'],['likes','❤️','Likes'],['profile','👤','Profile']];
+  return `<nav class="bottomnav"><div class="in">${items.map(([v,ic,label]) =>
+    `<button class="${view===v?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${label}</button>`).join('')}</div></nav>`;
+}
+window.go = function(v){ view=v; chatWith=null; clearInterval(chatTimer); render(); };
+
+// ---------- auth ----------
+let authTab = 'create';
+function renderAuth(error) {
+  clearInterval(chatTimer);
+  app.innerHTML = `
+  <div class="hero">
+    <img src="/logo.webp" alt="Kujilimasthu Infinity Hearts logo">
+    <div class="wordmark">kujili<span>masthu</span></div>
+    <div class="tagline">No Fake, Only Real Love</div>
+    <p class="sub">100% selfie-verified profiles. Every member proves they are real before swiping or chatting — our team checks every photo by hand.</p>
+    <div class="badges"><span class="badge">✅ Selfie verified</span><span class="badge">🚫 No fake profiles</span><span class="badge">🔞 18+ only</span><span class="badge">⭐ Premium ₹49/month</span></div>
+  </div>
+  <div class="tabs">
+    <button class="${authTab==='create'?'on':''}" onclick="setTab('create')">Create account</button>
+    <button class="${authTab==='login'?'on':''}" onclick="setTab('login')">Log in</button>
+  </div>
+  ${errBox(error)}
+  ${authTab==='create' ? `
+  <form id="authForm">
+    <label>Your name</label><input name="name" required autocomplete="name" placeholder="e.g. Priya">
+    <label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+    <label>Password (8+ characters)</label><input name="password" type="password" required minlength="8" autocomplete="new-password">
+    <div class="grid2" style="gap:0 12px">
+      <div><label>Age</label><input name="age" type="number" min="18" max="99" required placeholder="18+"></div>
+      <div><label>City</label><input name="city" placeholder="Your city"></div>
+    </div>
+    <div class="grid2" style="gap:0 12px">
+      <div><label>I am</label><select name="gender"><option value="woman">Woman</option><option value="man">Man</option><option value="other">Other</option></select></div>
+      <div><label>Looking for</label><select name="seeking"><option value="man">Man</option><option value="woman">Woman</option><option value="everyone">Everyone</option></select></div>
+    </div>
+    <label>About you</label><textarea name="bio" rows="2" maxlength="300" placeholder="A line or two about you"></textarea>
+    <label>Interests (comma separated)</label><input name="interests" placeholder="Music, Travel, Cooking">
+    <label class="check"><input type="checkbox" name="confirm18" required><span>I confirm I am 18 years or older.</span></label>
+    <label class="check"><input type="checkbox" name="acceptTerms" required><span>I accept the <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>, and consent to verification of my photos.</span></label>
+    <button class="btn" type="submit">Create account</button>
+  </form>` : `
+  <form id="authForm">
+    <label>Email</label><input name="email" type="email" required autocomplete="email">
+    <label>Password</label><input name="password" type="password" required autocomplete="current-password">
+    <button class="btn" type="submit">Log in</button>
+  </form>`}
+  <p class="hint" style="text-align:center">📱 Tip: add Kujilimasthu to your home screen — iPhone Safari: Share → Add to Home Screen. Android Chrome: ⋮ → Add to Home screen.</p>
+  ${footer()}`;
+  document.getElementById('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const btn = e.target.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Please wait…';
+    try {
+      let data;
+      if (authTab === 'create') {
+        data = await api('/api/register', {body: {
+          name: f.get('name'), email: f.get('email'), password: f.get('password'),
+          age: Number(f.get('age')), city: f.get('city'), gender: f.get('gender'),
+          seeking: f.get('seeking'), bio: f.get('bio'),
+          interests: String(f.get('interests')||'').split(',').map(s=>s.trim()).filter(Boolean),
+          confirm18: !!f.get('confirm18'), acceptTerms: !!f.get('acceptTerms')
+        }});
+      } else {
+        data = await api('/api/login', {body: {email: f.get('email'), password: f.get('password')}});
+      }
+      token = data.token; store.set('kj_token', token); me = data.user; view = 'discover';
+      render();
+    } catch (err) { renderAuth(err); }
+  });
+}
+window.setTab = function(t){ authTab = t; renderAuth(); };
+window.logout = async function(){
+  try { await api('/api/logout', {body:{}}); } catch(e){}
+  token = null; me = null; store.del('kj_token'); authTab = 'login'; renderAuth();
+};
+
+// ---------- verification ----------
+let photoData = null, selfieData = null, poseText = null;
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 900;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image.')); };
+    img.src = url;
+  });
+}
+function renderVerify(error, ok) {
+  const pending = me.verifyStatus === 'pending';
+  const rejected = me.verifyStatus === 'rejected';
+  app.innerHTML = `${topbar()}
+  <h1>Verification must, ${esc(me.name.split(' ')[0])}</h1>
+  <p class="sub">Fake photos are not accepted. Like the big dating apps, everyone on Kujilimasthu proves they are real before swiping or chatting. Our team checks every photo by hand.</p>
+  ${errBox(error)}${ok ? `<div class="okmsg">${esc(ok)}</div>` : ''}
+  ${pending ? `<div class="card"><h2>⏳ Verification pending</h2>
+    <p class="sub">Your profile photo and pose selfie are with our team. Approved = verified badge, then swipe &amp; chat unlock. This usually takes a few hours.</p>
+    <div class="grid2">
+      <figure><img src="${me.photo||''}" alt="Your profile photo"><figcaption>Profile photo</figcaption></figure>
+      <figure><img src="${me.selfie||''}" alt="Your verification selfie"><figcaption>Pose selfie: ${esc(me.pose||'')}</figcaption></figure>
+    </div>
+    <button class="btn" onclick="refreshMe()">Check status</button>
+    <button class="btn ghost" onclick="retake()">Retake photos</button></div>`
+  : `
+  ${rejected ? `<div class="err">❌ Not approved: ${esc(me.rejectReason||'Please retake with a clear real photo and the correct pose.')}</div>` : ''}
+  <div class="card"><div class="step"><div class="n">1</div><div>
+    <strong>Upload your real photo</strong>
+    <p class="sub">One clear photo of only you, face fully visible. No cartoons, AI faces, screenshots, stock, celebrity or group photos — our team rejects fake photos.</p>
+    <img id="photoPrev" class="preview" alt="">
+    <input type="file" id="photoFile" accept="image/*">
+  </div></div></div>
+  <div class="card"><div class="step"><div class="n">2</div><div style="flex:1">
+    <strong>Copy the pose in a live selfie</strong>
+    <p class="sub">We give a random pose. Take a fresh selfie doing that pose — our team compares it with your profile photo. Same face + correct pose = approved. Different face = rejected. Your selfie is private and never shown on your profile.</p>
+    ${poseText ? `<div class="pose">${esc(poseText)}</div>
+    <img id="selfiePrev" class="preview" alt="">
+    <input type="file" id="selfieFile" accept="image/*" capture="user">`
+    : `<button class="btn" onclick="startVerify()">Get my pose</button>`}
+  </div></div></div>
+  ${poseText ? `<button class="btn" id="submitVerify" onclick="submitVerify()">Submit for verification</button>` : ''}
+  `}
+  <button class="btn ghost" onclick="logout()">Log out</button>
+  ${footer()}`;
+  const pf = document.getElementById('photoFile');
+  if (pf) pf.addEventListener('change', async () => {
+    if (!pf.files[0]) return;
+    photoData = await compressImage(pf.files[0]);
+    const prev = document.getElementById('photoPrev');
+    prev.src = photoData; prev.style.display = 'block';
+  });
+  const sf = document.getElementById('selfieFile');
+  if (sf) sf.addEventListener('change', async () => {
+    if (!sf.files[0]) return;
+    selfieData = await compressImage(sf.files[0]);
+    const prev = document.getElementById('selfiePrev');
+    prev.src = selfieData; prev.style.display = 'block';
+  });
+}
+window.startVerify = async function(){
+  try { const d = await api('/api/verification/start', {body:{}}); poseText = d.pose; renderVerify(); }
+  catch(e){ renderVerify(e); }
+};
+window.submitVerify = async function(){
+  if (!photoData) return renderVerify(new Error('Please upload your real profile photo first (step 1).'));
+  if (!selfieData) return renderVerify(new Error('Please take your pose selfie (step 2).'));
+  const btn = document.getElementById('submitVerify');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const d = await api('/api/verification/submit', {body:{photo: photoData, selfie: selfieData}});
+    me = d.user; photoData = selfieData = poseText = null;
+    renderVerify(null, d.message);
+  } catch(e){ renderVerify(e); }
+};
+window.retake = function(){ me.verifyStatus = 'unverified'; photoData = selfieData = poseText = null; renderVerify(); };
+window.refreshMe = async function(){
+  try { const d = await api('/api/me'); me = d.user; render(); }
+  catch(e){ renderVerify(e); }
+};
+
+// ---------- discover ----------
+async function renderDiscover(error) {
+  app.innerHTML = `${topbar()}<div class="empty">Finding verified profiles near you…</div>${bottomNav()}`;
+  try {
+    const d = await api('/api/deck');
+    deck = d.deck;
+  } catch(e) { deck = []; error = e; }
+  drawCard(error);
+}
+function drawCard(error) {
+  const u = deck[0];
+  app.innerHTML = `${topbar()}${errBox(error)}
+  ${u ? `<div class="deckwrap"><div class="swipecard" id="swipeCard">
+      <img class="ph" src="${u.photo}" alt="${esc(u.name)}">
+      <div class="info">
+        <h2>${esc(u.name)}, ${u.age} <span class="verified" title="Selfie verified">✅</span></h2>
+        <div class="sub">📍 ${esc(u.city || 'Nearby')}${u.premium ? ' · ⭐ Premium' : ''}</div>
+        ${u.bio ? `<p class="sub">${esc(u.bio)}</p>` : ''}
+        ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
+        <p class="hint" style="margin-top:14px"><a href="#" onclick="reportUser('${u.id}');return false">Report</a> · <a href="#" onclick="blockUser('${u.id}');return false">Block</a></p>
+      </div>
+    </div></div>
+    <div class="actions">
+      <button class="act" aria-label="Pass" onclick="swipe('pass')">✕</button>
+      <button class="act super" aria-label="Super like" onclick="swipe('super')">⭐</button>
+      <button class="act like" aria-label="Like" onclick="swipe('like')">❤️</button>
+    </div>
+    <p class="hint" style="text-align:center">Drag the card, or tap ✕ pass · ⭐ super · ❤️ like</p>`
+  : `<div class="empty"><div style="font-size:54px">💞</div><h2>No more profiles right now</h2>
+     <p>New verified members join every day. Check back soon — and tell your friends about Kujilimasthu!</p>
+     <button class="btn" onclick="go('discover')">Refresh</button></div>`}
+  ${bottomNav()}`;
+  const card = document.getElementById('swipeCard');
+  if (card && u) {
+    let startX = 0, dx = 0, dragging = false;
+    card.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; card.setPointerCapture(e.pointerId); });
+    card.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      card.style.transform = `translateX(${dx}px) rotate(${dx/18}deg)`;
+    });
+    const end = () => {
+      if (!dragging) return; dragging = false;
+      if (dx > 90) swipe('like');
+      else if (dx < -90) swipe('pass');
+      else card.style.transform = '';
+      dx = 0;
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+  }
+}
+window.swipe = async function(action) {
+  const u = deck[0];
+  if (!u) return;
+  deck = deck.slice(1);
+  try {
+    const d = await api('/api/swipe', {body:{toId: u.id, action}});
+    drawCard();
+    if (d.matched && d.match) showMatch(d.match);
+  } catch(e) { drawCard(e); }
+};
+function showMatch(u) {
+  overlay.innerHTML = `<div class="modal"><div class="box">
+    <div style="font-size:44px">🎉</div><h1>It's a match!</h1>
+    <img src="${u.photo}" alt="">
+    <p class="sub">You and <strong>${esc(u.name)}</strong> liked each other.</p>
+    <button class="btn" onclick="closeMatch('${u.id}')">Send a message</button>
+    <button class="btn ghost" onclick="overlay.innerHTML=''">Keep swiping</button>
+  </div></div>`;
+}
+window.closeMatch = function(uid){ overlay.innerHTML=''; openChat(uid); };
+window.reportUser = async function(uid){
+  const reason = prompt('Why are you reporting this profile?');
+  if (reason === null) return;
+  try { const d = await api('/api/report', {body:{userId: uid, reason}}); alert(d.message); }
+  catch(e){ alert(e.message); }
+};
+window.blockUser = async function(uid){
+  if (!confirm('Block this member? They will disappear and cannot contact you.')) return;
+  try {
+    await api('/api/block', {body:{userId: uid}});
+    deck = deck.filter(u => u.id !== uid);
+    if (chatWith === uid) { chatWith = null; view = 'matches'; render(); }
+    else drawCard();
+  } catch(e){ alert(e.message); }
+};
+
+// ---------- matches & chat ----------
+async function renderMatches() {
+  app.innerHTML = `${topbar()}<h1>Matches</h1><div class="empty">Loading…</div>${bottomNav()}`;
+  try {
+    const d = await api('/api/matches');
+    app.innerHTML = `${topbar()}<h1>Matches</h1>
+    ${d.matches.length ? d.matches.map(u => `
+      <button class="row" onclick="openChat('${u.id}')">
+        <img src="${u.photo}" alt="">
+        <span><span class="t">${esc(u.name)}, ${u.age} ✅</span><br>
+        <span class="s">${u.lastMessage ? esc((u.lastMessage.mine?'You: ':'') + u.lastMessage.text) : 'Say hello 👋'}</span></span>
+      </button>`).join('')
+    : `<div class="empty"><div style="font-size:54px">💬</div><p>No matches yet. Keep swiping — your person is out there.</p>
+       <button class="btn" onclick="go('discover')">Discover profiles</button></div>`}
+    ${bottomNav()}`;
+  } catch(e) {
+    app.innerHTML = `${topbar()}<h1>Matches</h1>${errBox(e)}${bottomNav()}`;
+  }
+}
+window.openChat = function(uid){ chatWith = uid; view = 'chat'; renderChat(); };
+async function renderChat() {
+  clearInterval(chatTimer);
+  const load = async () => {
+    try {
+      const d = await api('/api/messages/' + chatWith);
+      const box = document.getElementById('chatBox');
+      if (!box) return;
+      document.getElementById('chatTitle').textContent = d.with.name + ', ' + d.with.age + ' ✅';
+      box.innerHTML = d.messages.length
+        ? d.messages.map(m => `<div class="bubble ${m.from===me.id?'mine':''}">${esc(m.text)}</div>`).join('')
+        : '<div class="empty">Say hello 👋 Be kind and real.</div>';
+      window.scrollTo(0, document.body.scrollHeight);
+    } catch(e) {
+      const box = document.getElementById('chatBox');
+      if (box) box.innerHTML = errBox(e);
+      clearInterval(chatTimer);
+    }
+  };
+  app.innerHTML = `${topbar()}
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn ghost small" onclick="go('matches')">← Matches</button>
+      <h2 id="chatTitle" style="margin:0">Chat</h2><div style="flex:1"></div>
+      <a href="#" onclick="reportUser('${chatWith}');return false">Report</a>
+      <a href="#" onclick="blockUser('${chatWith}');return false">Block</a>
+    </div>
+    <div class="chatbox" id="chatBox"><div class="empty">Loading…</div></div>
+    <div style="height:70px"></div>
+    <form class="chatbar" id="chatForm"><div class="in">
+      <input id="chatInput" placeholder="Type a message…" autocomplete="off" maxlength="1000">
+      <button type="submit">Send</button>
+    </div></form>`;
+  document.getElementById('chatForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    try { await api('/api/messages/' + chatWith, {body:{text}}); load(); }
+    catch(err){ alert(err.message); }
+  });
+  await load();
+  chatTimer = setInterval(load, 5000);
+}
+
+// ---------- likes & premium ----------
+async function renderLikes() {
+  app.innerHTML = `${topbar()}<h1>Who liked you</h1><div class="empty">Loading…</div>${bottomNav()}`;
+  try {
+    const d = await api('/api/likes');
+    if (d.premiumRequired) {
+      app.innerHTML = `${topbar()}<h1>Who liked you</h1>
+      <div class="card" style="text-align:center">
+        <div style="font-size:54px">❤️</div>
+        <h2>${d.count} ${d.count===1?'person likes':'people like'} you</h2>
+        <p class="sub">See exactly who they are with Premium.</p>
+        ${premiumCard()}
+      </div>${bottomNav()}`;
+    } else {
+      app.innerHTML = `${topbar()}<h1>Who liked you</h1>
+      ${d.likes.length ? d.likes.map(u => `
+        <div class="row"><img src="${u.photo}" alt="">
+          <span><span class="t">${esc(u.name)}, ${u.age} ✅</span><br><span class="s">📍 ${esc(u.city||'Nearby')}</span></span>
+        </div>`).join('')
+      : '<div class="empty">No likes yet. A clear smiling photo helps a lot 📸</div>'}
+      ${bottomNav()}`;
+    }
+  } catch(e) {
+    app.innerHTML = `${topbar()}<h1>Who liked you</h1>${errBox(e)}${bottomNav()}`;
+  }
+}
+function premiumCard() {
+  if (me.premium) return `<div class="okmsg">⭐ You are Premium. Enjoy unlimited swipes and see who liked you.</div>`;
+  return `<div class="price">₹49<small>/month</small></div>
+  <ul class="tick" style="text-align:left">
+    <li>Unlimited swipes</li><li>See who liked you</li><li>Voice-verified-only filter</li>
+  </ul>
+  ${me.premiumRequest
+    ? '<div class="okmsg">Premium requested ✅ We will contact you to complete payment and activate it.</div>'
+    : `<button class="btn" onclick="requestPremium()">Get Premium — ₹49/month</button>
+       <p class="hint">Online payment is being set up. Request Premium and our team will contact you to complete the ₹49 payment, then switch it on.</p>`}`;
+}
+window.requestPremium = async function(){
+  try {
+    const d = await api('/api/premium/request', {body:{}});
+    me.premiumRequest = true;
+    alert(d.message);
+    render();
+  } catch(e){ alert(e.message); }
+};
+
+// ---------- profile ----------
+function renderProfile(msg) {
+  app.innerHTML = `${topbar()}<h1>Profile</h1>
+  ${msg ? `<div class="okmsg">${esc(msg)}</div>` : ''}
+  <div class="card" style="text-align:center">
+    ${me.photo ? `<img src="${me.photo}" alt="" style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink)">` : ''}
+    <h2>${esc(me.name)}, ${me.age} ✅</h2>
+    <p class="sub">📍 ${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified · ${me.premium ? '⭐ Premium' : 'Free plan'}</p>
+    ${me.bio ? `<p class="sub">${esc(me.bio)}</p>` : ''}
+    ${me.interests && me.interests.length ? `<div class="chips" style="justify-content:center">${me.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
+  </div>
+  <div class="card"><h2>⭐ Premium</h2>${premiumCard()}</div>
+  <div class="card"><h2>Edit profile</h2>
+    <form id="profileForm">
+      <label>City</label><input name="city" value="${esc(me.city||'')}">
+      <label>About you</label><textarea name="bio" rows="2" maxlength="300">${esc(me.bio||'')}</textarea>
+      <label>Interests (comma separated)</label><input name="interests" value="${esc((me.interests||[]).join(', '))}">
+      <label>Looking for</label><select name="seeking">
+        <option value="man" ${me.seeking==='man'?'selected':''}>Man</option>
+        <option value="woman" ${me.seeking==='woman'?'selected':''}>Woman</option>
+        <option value="everyone" ${me.seeking==='everyone'?'selected':''}>Everyone</option>
+      </select>
+      <button class="btn" type="submit">Save</button>
+    </form>
+    <p class="hint">Changing your profile photo needs re-verification (same face + new pose selfie).</p>
+    <button class="btn ghost" onclick="retake()">Change photo &amp; re-verify</button>
+  </div>
+  <div class="card"><h2>Legal, privacy &amp; safety</h2>
+    <p class="sub"><a href="/terms">Terms of Service</a><br><a href="/privacy">Privacy Policy</a><br>
+    <a href="/refund">Refund &amp; Cancellation</a><br><a href="/grievance">Grievance Officer</a><br>
+    Data deletion: write to support@kujilimasthu.com</p>
+  </div>
+  <button class="btn ghost" onclick="logout()">Log out</button>
+  ${footer()}${bottomNav()}`;
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      const d = await api('/api/profile', {body:{
+        city: f.get('city'), bio: f.get('bio'), seeking: f.get('seeking'),
+        interests: String(f.get('interests')||'').split(',').map(s=>s.trim()).filter(Boolean)
+      }});
+      me = d.user;
+      renderProfile('Profile saved ✅');
+    } catch(err){ alert(err.message); }
+  });
+}
+
+// ---------- admin ----------
+function renderAdmin(error) {
+  clearInterval(chatTimer);
+  const adminToken = sessionStorage.getItem('kj_admin');
+  if (!adminToken) {
+    app.innerHTML = `<div class="hero"><img src="/logo.webp" alt="">
+      <div class="wordmark">kujili<span>masthu</span></div><p class="sub">Admin login</p></div>
+      ${errBox(error)}
+      <form id="adminForm">
+        <label>Admin username</label><input name="username" required autocomplete="username">
+        <label>Admin password</label><input name="password" type="password" required autocomplete="current-password">
+        <button class="btn" type="submit">Log in to Admin</button>
+      </form>${footer()}`;
+    document.getElementById('adminForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try {
+        const d = await api('/api/admin/login', {body:{username: f.get('username'), password: f.get('password')}});
+        sessionStorage.setItem('kj_admin', d.token);
+        renderAdmin();
+      } catch(err){ renderAdmin(err); }
+    });
+    return;
+  }
+  app.innerHTML = `${topbar()}<h1>Admin</h1><div class="empty">Loading queue…</div>`;
+  (async () => {
+    try {
+      const [q, u, r] = await Promise.all([
+        api('/api/admin/queue', {admin:true}),
+        api('/api/admin/users', {admin:true}),
+        api('/api/admin/reports', {admin:true})
+      ]);
+      app.innerHTML = `${topbar()}<h1>Admin</h1>
+      <h2>Verification queue (${q.queue.length})</h2>
+      ${q.queue.length ? q.queue.map(x => `
+        <div class="card">
+          <strong>${esc(x.name)}, ${x.age}</strong> · ${esc(x.gender)} · ${esc(x.city||'—')}<br>
+          <span class="hint">${esc(x.email)} · Pose: <strong>${esc(x.pose||'')}</strong></span>
+          <div class="grid2" style="margin-top:12px">
+            <figure><img src="${x.photo}" alt="Profile photo"><figcaption>Profile photo</figcaption></figure>
+            <figure><img src="${x.selfie}" alt="Pose selfie"><figcaption>Pose selfie</figcaption></figure>
+          </div>
+          <p class="hint">Approve only if: same face in both, correct pose, real single-person photo (no cartoon/AI/screenshot/stock/group).</p>
+          <button class="btn" onclick="adminVerify('${x.id}','approve')">✅ Approve</button>
+          <button class="btn danger" onclick="adminVerify('${x.id}','reject')">❌ Reject</button>
+        </div>`).join('')
+      : '<div class="card sub">No pending verifications. 🎉</div>'}
+      <h2>Members (${u.users.length})</h2>
+      <div class="card" style="overflow-x:auto"><table>
+        <tr><th>Name</th><th>Status</th><th>Premium</th><th>Actions</th></tr>
+        ${u.users.map(x => `<tr>
+          <td><strong>${esc(x.name)}</strong>, ${x.age}<br><span class="hint">${esc(x.email)}</span></td>
+          <td>${esc(x.verifyStatus)}${x.premiumRequest ? '<br>⭐ requested' : ''}</td>
+          <td>${x.premium ? '⭐ Yes' : 'No'}</td>
+          <td>
+            <button class="btn small ghost" onclick="adminPremium('${x.id}',${x.premium?'false':'true'})">${x.premium?'Remove premium':'Give premium'}</button>
+            <button class="btn small danger" onclick="adminRemove('${x.id}','${esc(x.name)}')">Remove</button>
+          </td></tr>`).join('')}
+      </table></div>
+      <h2>Reports (${r.reports.length})</h2>
+      <div class="card">${r.reports.length ? r.reports.map(x =>
+        `<p class="sub">🚩 <strong>${esc(x.reportedName)}</strong> reported by ${esc(x.reporterName)}<br>${esc(x.reason||'(no reason)')} · <span class="hint">${esc(x.at)}</span></p>`).join('')
+        : '<p class="sub">No reports.</p>'}</div>
+      <button class="btn ghost" onclick="sessionStorage.removeItem('kj_admin');renderAdmin()">Admin log out</button>
+      ${footer()}`;
+    } catch(e) {
+      if (e.status === 401) { sessionStorage.removeItem('kj_admin'); renderAdmin(e); }
+      else app.innerHTML = `${topbar()}<h1>Admin</h1>${errBox(e)}${footer()}`;
+    }
+  })();
+}
+window.adminVerify = async function(uid, decision){
+  let reason = '';
+  if (decision === 'reject') {
+    reason = prompt('Reason the member will see:', 'Photos did not match our verification rules. Please retake with a clear real photo and the correct pose.');
+    if (reason === null) return;
+  }
+  try { await api('/api/admin/verify', {admin:true, body:{userId: uid, decision, reason}}); renderAdmin(); }
+  catch(e){ alert(e.message); }
+};
+window.adminPremium = async function(uid, premium){
+  try { await api('/api/admin/premium', {admin:true, body:{userId: uid, premium}}); renderAdmin(); }
+  catch(e){ alert(e.message); }
+};
+window.adminRemove = async function(uid, name){
+  if (!confirm('Remove ' + name + ' permanently? This deletes their account, matches and chats.')) return;
+  try { await api('/api/admin/remove', {admin:true, body:{userId: uid}}); renderAdmin(); }
+  catch(e){ alert(e.message); }
+};
+
+// ---------- boot ----------
+function render() {
+  if (location.pathname === '/admin') return renderAdmin();
+  if (!me) return renderAuth();
+  if (me.verifyStatus !== 'approved') return renderVerify();
+  if (view === 'matches') return renderMatches();
+  if (view === 'chat' && chatWith) return renderChat();
+  if (view === 'likes') return renderLikes();
+  if (view === 'profile') return renderProfile();
+  return renderDiscover();
+}
+(async function boot(){
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('/sw.js'); } catch(e){}
+  }
+  if (location.pathname === '/admin') return renderAdmin();
+  if (token) {
+    try { const d = await api('/api/me'); me = d.user; }
+    catch(e){ token = null; store.del('kj_token'); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
