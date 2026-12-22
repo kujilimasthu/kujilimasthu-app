@@ -19,6 +19,12 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'change-me';
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
+// Backups live next to the data file by default, so on Railway (DATA_FILE=
+// /data/data.json) they land on the persistent volume at /data/backups and
+// survive redeploys/updates. Override with BACKUP_DIR if ever needed.
+const BACKUP_DIR = process.env.BACKUP_DIR || path.join(path.dirname(DATA_FILE), 'backups');
+const BACKUP_KEEP = Math.max(1, parseInt(process.env.BACKUP_KEEP, 10) || 14);
+const BACKUP_INTERVAL_MS = Math.max(1000, parseInt(process.env.BACKUP_INTERVAL_MS, 10) || 24 * 60 * 60 * 1000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const MAX_BODY = 10 * 1024 * 1024; // photos arrive as compressed data URLs
 const POSES = [
@@ -27,6 +33,8 @@ const POSES = [
   'Hold up three fingers', 'Touch your left ear', 'Smile and tilt your head'
 ];
 const SUPPORT_EMAIL = 'support@kujilimasthu.com';
+const UPI_ID = 'chinnuajesh@axl';
+const UPI_PAY_LINK = 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR';
 
 // ---------- persistence ----------
 let db = { users: [], swipes: [], messages: [], reports: [], blocks: [], sessions: {}, passwordResets: [] };
@@ -46,6 +54,7 @@ function saveDb() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
+      fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
       const tmp = DATA_FILE + '.tmp';
       fs.writeFileSync(tmp, JSON.stringify(db));
       fs.renameSync(tmp, DATA_FILE);
@@ -53,6 +62,62 @@ function saveDb() {
   }, 50);
 }
 loadDb();
+
+// ---------- automatic backups ----------
+// A timestamped snapshot is taken on every startup (so an update/redeploy
+// always preserves the pre-update data first) and then daily. Backup files
+// are NEVER overwritten: each gets a unique name and is created with a
+// no-overwrite link, so existing backups stay byte-for-byte intact.
+// Rotation only deletes the oldest snapshots beyond BACKUP_KEEP.
+let lastBackupAt = 0;
+let lastBackupFile = null;
+function backupStamp(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) +
+    '-' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds());
+}
+function pruneBackups() {
+  let names;
+  try { names = fs.readdirSync(BACKUP_DIR); } catch { return; }
+  const backups = names
+    .filter((n) => /^data-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.json$/.test(n))
+    .sort(); // timestamped names sort oldest -> newest
+  for (const name of backups.slice(0, Math.max(0, backups.length - BACKUP_KEEP))) {
+    try { fs.unlinkSync(path.join(BACKUP_DIR, name)); console.log('backup rotated out:', name); }
+    catch (e) { console.error('backup prune failed:', name, e.message); }
+  }
+}
+function takeBackup(reason) {
+  try {
+    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    const stamp = backupStamp(new Date());
+    // Write to a unique tmp file first, then hard-link into place: linkSync
+    // fails if the target exists, guaranteeing no old backup is overwritten.
+    const tmp = path.join(BACKUP_DIR, '.tmp-' + process.pid + '-' + crypto.randomBytes(6).toString('hex'));
+    fs.writeFileSync(tmp, JSON.stringify(db), { flag: 'wx' });
+    let name = null;
+    for (let i = 0; i < 100 && !name; i++) {
+      const candidate = 'data-' + stamp + (i ? '-' + i : '') + '.json';
+      try { fs.linkSync(tmp, path.join(BACKUP_DIR, candidate)); name = candidate; }
+      catch (e) { if (e.code !== 'EEXIST') throw e; }
+    }
+    try { fs.unlinkSync(tmp); } catch {}
+    if (!name) throw new Error('could not find a free backup filename');
+    lastBackupAt = Date.now();
+    lastBackupFile = name;
+    console.log('backup saved (' + reason + '):', path.join(BACKUP_DIR, name));
+    pruneBackups();
+    return name;
+  } catch (e) {
+    console.error('backup failed (' + reason + '):', e.message);
+    return null;
+  }
+}
+takeBackup('startup');
+const backupTimer = setInterval(() => {
+  if (Date.now() - lastBackupAt >= BACKUP_INTERVAL_MS) takeBackup('daily');
+}, Math.min(BACKUP_INTERVAL_MS, 60 * 60 * 1000));
+if (backupTimer.unref) backupTimer.unref();
 
 // ---------- helpers ----------
 const id = () => crypto.randomBytes(12).toString('hex');
@@ -513,7 +578,11 @@ async function handleApi(req, res, url) {
       amountPaise: 4900, currency: 'INR', label: '₹49/month',
       razorpayConfigured: !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
       razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
-      note: 'Online payment is being set up. Request Premium and our team will activate it after payment.'
+      upi: {
+        id: UPI_ID, amount: 49, payLink: UPI_PAY_LINK, qr: '/upi-qr.svg',
+        supportEmail: SUPPORT_EMAIL
+      },
+      note: `Pay ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL}, then request Premium. Our team will verify and activate it.`
     });
   }
   if (p === '/api/premium/request' && method === 'POST') {
@@ -521,7 +590,7 @@ async function handleApi(req, res, url) {
     user.premiumRequest = true;
     user.premiumRequestedAt = now();
     saveDb();
-    return sendJson(res, 200, { ok: true, message: `Premium requested. We will contact you at ${user.email} to complete the ₹49 payment, then activate Premium.` });
+    return sendJson(res, 200, { ok: true, message: `Premium requested ✅ If you have paid ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL} from ${user.email}. We will verify it and activate Premium.` });
   }
 
   // ----- admin -----
@@ -659,7 +728,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'same-origin');
     const url = new URL(req.url, 'http://localhost');
-    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'kujilimasthu' });
+    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'kujilimasthu', lastBackup: lastBackupFile });
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     const legalKey = url.pathname.slice(1);
     if (LEGAL[legalKey]) return sendHtml(res, 200, legalPage(legalKey));

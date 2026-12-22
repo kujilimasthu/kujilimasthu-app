@@ -22,7 +22,11 @@ so anyone can open kujilimasthu.com and join — no Muse account needed.
 - Who liked you — **Premium ₹49/month** (free members see the count only;
   free plan also has a 50 swipes/day limit, Premium is unlimited)
 - Premium request in-app; **admin activates manually** after payment.
-  Razorpay is a placeholder (env keys) until KYC is approved and checkout is wired.
+  Payment is by UPI: the Premium card shows a QR code (`public/upi-qr.svg`,
+  pre-generated, no external service), UPI ID `chinnuajesh@axl`, a
+  `upi://pay?...&am=49` pay button, and instructions to email the payment
+  screenshot to support@kujilimasthu.com. Razorpay is a placeholder (env
+  keys) until a gateway that supports dating is approved and checkout is wired.
 - Report + Block (blocked members disappear everywhere, chat closes)
 - Legal pages: `/terms`, `/privacy`, `/refund`, `/grievance`
   (support@kujilimasthu.com, 24h acknowledgement / 15-day resolution).
@@ -84,7 +88,22 @@ small VPS (~₹400/month). The code isolates persistence in `loadDb`/`saveDb` in
 |---|---|---|
 | `ADMIN_USER` | Yes | Admin panel username (default `admin`) |
 | `ADMIN_PASS` | Yes | Admin panel password (default `change-me` — **must change**) |
-| `DATA_FILE` | No | JSON data path (default `./data.json`) |
+| `DATA_FILE` | No | JSON data path (default `./data.json`; Railway: `/data/data.json`) |
+| `BACKUP_DIR` | No | Backup folder (default: `backups/` next to `DATA_FILE`, i.e. `/data/backups` on Railway) |
+| `BACKUP_KEEP` | No | Snapshots kept by rotation (default `14`) |
+| `BACKUP_INTERVAL_MS` | No | Backup interval (default 24h) |
+
+## Automatic backups
+
+The server snapshots the data on **every startup** (so an update/redeploy
+always preserves the pre-update data first) and then **daily**, into
+`BACKUP_DIR` as `data-YYYY-MM-DD-HHMMSS.json` (UTC). Backup files are
+**never overwritten** — each snapshot gets a unique name created with a
+no-overwrite link — and rotation deletes only the oldest snapshots beyond
+`BACKUP_KEEP` (default 14). On Railway, `DATA_FILE=/data/data.json` puts
+backups on the persistent volume at `/data/backups`, so they survive
+updates. `GET /health` reports the latest backup filename. To restore:
+stop the service, copy the chosen backup over `data.json`, restart.
 | `RAZORPAY_KEY_ID` | Later | Razorpay placeholder; blank = manual Premium |
 | `RAZORPAY_KEY_SECRET` | Later | Never expose in frontend/chat |
 | `PORT` | Auto | Provided by Render |
@@ -103,9 +122,12 @@ npm test   # full smoke test: register → verify gate → admin approve → mat
 - **Approving members**: open `kujilimasthu.com/admin`, log in, check each
   photo vs pose selfie (same face? correct pose? real single-person photo?),
   Approve or Reject with a reason.
-- **Premium ₹49**: member taps *Get Premium* → you contact them, collect payment
-  (UPI for now) → Admin → Members → *Give premium*. Once Razorpay KYC is
-  approved, add the keys and wire checkout + webhook for automatic activation.
+- **Premium ₹49**: member pays by UPI (QR / pay button in the Premium card,
+  UPI ID `chinnuajesh@axl`), emails the payment screenshot to
+  support@kujilimasthu.com, and taps *I have paid — request Premium* → check
+  the ₹49 credit in your UPI app → Admin → Members → *Give premium*. Once a
+  gateway that supports dating is approved, wire checkout + webhook for
+  automatic activation.
 - **Safety**: Reports appear in Admin; use *Remove* for fake/abusive accounts.
 
 ## Known limitations / next steps
