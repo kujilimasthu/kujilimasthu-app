@@ -1,0 +1,121 @@
+# Kujilimasthu — Standalone Dating App
+
+**No Fake, Only Real Love** · kujilimasthu.com · 18+ only
+
+A complete, deployable version of the Kujilimasthu dating app for **free hosting
+(Render free tier)**. Unlike the Muse Space link, this runs on its own server,
+so anyone can open kujilimasthu.com and join — no Muse account needed.
+
+## Features
+
+- Universal English UI, mobile-first, PWA-style (manifest + service worker,
+  add-to-home-screen on iPhone/Android), Infinity Hearts logo everywhere
+- Account create / login (hashed passwords, 5-attempt lockout)
+- **Mandatory verification**: upload a real profile photo + a live selfie in a
+  random pose → status *pending* → **admin manually approves/rejects** with a
+  reason the member sees. Only approved members can swipe, chat, or appear in
+  anyone's deck. Changing the profile photo requires re-verification. The same
+  photo cannot be reused on another account. Selfies are private (admin only,
+  never on the profile or in the deck API).
+- Swipe deck (drag or Pass / ⭐ Super / ❤️ Like), mutual match celebration,
+  matches list, chat with matches only (5s polling)
+- Who liked you — **Premium ₹49/month** (free members see the count only;
+  free plan also has a 50 swipes/day limit, Premium is unlimited)
+- Premium request in-app; **admin activates manually** after payment.
+  Razorpay is a placeholder (env keys) until KYC is approved and checkout is wired.
+- Report + Block (blocked members disappear everywhere, chat closes)
+- Legal pages: `/terms`, `/privacy`, `/refund`, `/grievance`
+  (support@kujilimasthu.com, 24h acknowledgement / 15-day resolution).
+  Signup requires 18+ confirmation + Terms/Privacy acceptance (server-enforced,
+  acceptance time recorded).
+- Admin panel at **`/admin`**: verification queue (photo vs pose selfie side by
+  side), approve/reject, member list, give/remove Premium, reports, remove member.
+
+## Tech
+
+- Single Node.js app, **zero dependencies, no build step** (Node ≥ 18 built-ins:
+  `http`, `crypto` scrypt password hashing, JSON file persistence)
+- `server.js` — API + legal pages + static serving
+- `public/index.html` — whole frontend (inline CSS/JS), `public/logo.webp`,
+  `public/manifest.webmanifest`, `public/sw.js`
+- `render.yaml` — Render Blueprint (free plan, health check `/health`)
+- Persistence: one JSON file (`DATA_FILE`, default `./data.json`), photos stored
+  as compressed data URLs inside it
+
+## ⚠️ Important limitation — Render free tier disk is ephemeral
+
+On Render's free plan the filesystem is **wiped on redeploy/restart**. That means
+`data.json` — accounts, photos, matches, chats — **will be lost** when the
+service restarts or you deploy an update. Also, free services **sleep after
+~15 minutes idle**; the first visitor then waits ~1 minute for wake-up.
+
+This is fine to launch, test with real members, and validate demand at ₹0.
+**Before serious growth / taking real payments at scale, move to persistent
+storage** (e.g. Render paid disk, or Postgres + object storage for photos) or a
+small VPS (~₹400/month). The code isolates persistence in `loadDb`/`saveDb` in
+`server.js`, so that migration is contained.
+
+## Deploy on Render (free)
+
+1. Push this folder to a GitHub repo (private is fine). **Do not commit
+   `data.json` or real secrets** (`.gitignore` already excludes them).
+2. render.com → sign up (GitHub login is easiest) → **New → Blueprint** →
+   pick the repo. Render reads `render.yaml` automatically.
+   (Or **New → Web Service**: runtime Node, build `npm install`,
+   start `npm start`, plan **Free**.)
+3. In **Environment**, set:
+   - `ADMIN_USER` — your admin username (e.g. `rajesh`)
+   - `ADMIN_PASS` — a strong password only you know (**change the default!**)
+   - Leave `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` blank for now.
+4. Deploy. You get a URL like `https://kujilimasthu.onrender.com`.
+   Test: open it, create an account, submit verification, then open `/admin`
+   and approve yourself.
+5. **Custom domain**: Render service → Settings → Custom Domains → add
+   `kujilimasthu.com` and `www.kujilimasthu.com`. Render shows the DNS records
+   to set in GoDaddy (replace the current forwarding A records; **keep the
+   ImprovMX MX/TXT records** so support@kujilimasthu.com keeps working).
+   HTTPS is issued automatically.
+6. Remove the GoDaddy domain forwarding to the Muse link once the domain
+   points at Render.
+
+## Environment variables
+
+| Variable | Required | Notes |
+|---|---|---|
+| `ADMIN_USER` | Yes | Admin panel username (default `admin`) |
+| `ADMIN_PASS` | Yes | Admin panel password (default `change-me` — **must change**) |
+| `DATA_FILE` | No | JSON data path (default `./data.json`) |
+| `RAZORPAY_KEY_ID` | Later | Razorpay placeholder; blank = manual Premium |
+| `RAZORPAY_KEY_SECRET` | Later | Never expose in frontend/chat |
+| `PORT` | Auto | Provided by Render |
+
+## Run locally
+
+```bash
+cd kujilimasthu-standalone
+ADMIN_USER=rajesh ADMIN_PASS='your-strong-password' npm start
+# open http://localhost:3000  (admin: http://localhost:3000/admin)
+npm test   # full smoke test: register → verify gate → admin approve → match → chat → premium → block
+```
+
+## Day-to-day operations
+
+- **Approving members**: open `kujilimasthu.com/admin`, log in, check each
+  photo vs pose selfie (same face? correct pose? real single-person photo?),
+  Approve or Reject with a reason.
+- **Premium ₹49**: member taps *Get Premium* → you contact them, collect payment
+  (UPI for now) → Admin → Members → *Give premium*. Once Razorpay KYC is
+  approved, add the keys and wire checkout + webhook for automatic activation.
+- **Safety**: Reports appear in Admin; use *Remove* for fake/abusive accounts.
+
+## Known limitations / next steps
+
+- Ephemeral disk + sleep on Render free (see above) — biggest one.
+- No email sending (no password reset yet; members contact support). Add an
+  email provider + reset flow before scale.
+- Chat is polling-based (5s), no push notifications, no voice verification yet
+  (Premium copy mentions voice-verified filter as a future feature).
+- Photo screening is manual by design (no AI) — the admin queue is the gate.
+- Legal pages are solid starter templates, not a lawyer's review; add the
+  registered business name/address and named Grievance Officer once the
+  business is registered.

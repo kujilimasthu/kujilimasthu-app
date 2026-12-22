@@ -1,0 +1,1 @@
+{"description":"Kujilimasthu - No Fake, Only Real Love. Verified dating app (18+).","engines":{"node":">=18"},"name":"kujilimasthu-dating-app","private":true,"scripts":{"start":"node server.js","test":"node scripts/smoke-test.js"},"version":"1.0.0"}
