@@ -139,7 +139,7 @@ window.go = function(v){ view=v; chatWith=null; clearInterval(chatTimer); render
 
 // ---------- auth ----------
 let authTab = 'create';
-function renderAuth(error) {
+function renderAuth(error, ok) {
   clearInterval(chatTimer);
   app.innerHTML = `
   <div class="hero">
@@ -153,8 +153,24 @@ function renderAuth(error) {
     <button class="${authTab==='create'?'on':''}" onclick="setTab('create')">Create account</button>
     <button class="${authTab==='login'?'on':''}" onclick="setTab('login')">Log in</button>
   </div>
-  ${errBox(error)}
-  ${authTab==='create' ? `
+  ${errBox(error)}${ok ? `<div class="okmsg">${esc(ok)}</div>` : ''}
+  ${authTab==='forgot' ? `
+  <form id="forgotForm">
+    <h2>Forgot password?</h2>
+    <p class="sub">Enter your registered email. Then contact <strong>support@kujilimasthu.com</strong> from that email — our team will give you a 6-digit reset code (valid 30 minutes).</p>
+    <label>Email</label><input name="email" type="email" required autocomplete="email">
+    <button class="btn" type="submit">Request reset code</button>
+    <button class="btn ghost" type="button" onclick="setTab('reset')">I have a reset code</button>
+    <button class="btn ghost" type="button" onclick="setTab('login')">Back to log in</button>
+  </form>` : authTab==='reset' ? `
+  <form id="resetForm">
+    <h2>Reset password</h2>
+    <label>Email</label><input name="email" type="email" required autocomplete="email">
+    <label>6-digit reset code</label><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+    <label>New password (8+ characters)</label><input name="newPassword" type="password" required minlength="8" autocomplete="new-password">
+    <button class="btn" type="submit">Set new password</button>
+    <button class="btn ghost" type="button" onclick="setTab('login')">Back to log in</button>
+  </form>` : authTab==='create' ? `
   <form id="authForm">
     <label>Your name</label><input name="name" required autocomplete="name" placeholder="e.g. Priya">
     <label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com">
@@ -177,10 +193,30 @@ function renderAuth(error) {
     <label>Email</label><input name="email" type="email" required autocomplete="email">
     <label>Password</label><input name="password" type="password" required autocomplete="current-password">
     <button class="btn" type="submit">Log in</button>
+    <button class="btn ghost" type="button" onclick="setTab('forgot')">Forgot password?</button>
   </form>`}
   <p class="hint" style="text-align:center">📱 Tip: add Kujilimasthu to your home screen — iPhone Safari: Share → Add to Home Screen. Android Chrome: ⋮ → Add to Home screen.</p>
   ${footer()}`;
-  document.getElementById('authForm').addEventListener('submit', async (e) => {
+  const forgotForm = document.getElementById('forgotForm');
+  if (forgotForm) forgotForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      const d = await api('/api/password/forgot', {body:{email: f.get('email')}});
+      authTab = 'reset'; renderAuth(null, d.message);
+    } catch(err){ renderAuth(err); }
+  });
+  const resetForm = document.getElementById('resetForm');
+  if (resetForm) resetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      const d = await api('/api/password/reset', {body:{email: f.get('email'), code: f.get('code'), newPassword: f.get('newPassword')}});
+      authTab = 'login'; renderAuth(null, d.message);
+    } catch(err){ renderAuth(err); }
+  });
+  const authForm = document.getElementById('authForm');
+  if (authForm) authForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     const btn = e.target.querySelector('button[type=submit]');
@@ -524,6 +560,13 @@ function renderProfile(msg) {
     <p class="hint">Changing your profile photo needs re-verification (same face + new pose selfie).</p>
     <button class="btn ghost" onclick="retake()">Change photo &amp; re-verify</button>
   </div>
+  <div class="card"><h2>Change password</h2>
+    <form id="changePasswordForm">
+      <label>Current password</label><input name="currentPassword" type="password" required autocomplete="current-password">
+      <label>New password (8+ characters)</label><input name="newPassword" type="password" required minlength="8" autocomplete="new-password">
+      <button class="btn" type="submit">Change password</button>
+    </form>
+  </div>
   <div class="card"><h2>Legal, privacy &amp; safety</h2>
     <p class="sub"><a href="/terms">Terms of Service</a><br><a href="/privacy">Privacy Policy</a><br>
     <a href="/refund">Refund &amp; Cancellation</a><br><a href="/grievance">Grievance Officer</a><br>
@@ -541,6 +584,14 @@ function renderProfile(msg) {
       }});
       me = d.user;
       renderProfile('Profile saved ✅');
+    } catch(err){ alert(err.message); }
+  });
+  document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      const d = await api('/api/password/change', {body:{currentPassword: f.get('currentPassword'), newPassword: f.get('newPassword')}});
+      renderProfile(d.message);
     } catch(err){ alert(err.message); }
   });
 }
@@ -572,10 +623,11 @@ function renderAdmin(error) {
   app.innerHTML = `${topbar()}<h1>Admin</h1><div class="empty">Loading queue…</div>`;
   (async () => {
     try {
-      const [q, u, r] = await Promise.all([
+      const [q, u, r, pr] = await Promise.all([
         api('/api/admin/queue', {admin:true}),
         api('/api/admin/users', {admin:true}),
-        api('/api/admin/reports', {admin:true})
+        api('/api/admin/reports', {admin:true}),
+        api('/api/admin/password-resets', {admin:true})
       ]);
       app.innerHTML = `${topbar()}<h1>Admin</h1>
       <h2>Verification queue (${q.queue.length})</h2>
@@ -592,6 +644,11 @@ function renderAdmin(error) {
           <button class="btn danger" onclick="adminVerify('${x.id}','reject')">❌ Reject</button>
         </div>`).join('')
       : '<div class="card sub">No pending verifications. 🎉</div>'}
+      <h2>Password reset requests (${pr.resets.length})</h2>
+      <div class="card">${pr.resets.length ? pr.resets.map(x =>
+        `<p class="sub">🔑 <strong>${esc(x.name)}</strong> · ${esc(x.email)}<br><span class="hint">Requested ${esc(x.createdAt)}${x.hasCode ? ' · code generated, expires ' + esc(x.expiresAt||'') : ' · no code yet'}</span><br>
+        <button class="btn small" onclick="adminResetCode('${x.userId}')">Generate reset code</button></p>`).join('')
+        : '<p class="sub">No password reset requests.</p>'}</div>
       <h2>Members (${u.users.length})</h2>
       <div class="card" style="overflow-x:auto"><table>
         <tr><th>Name</th><th>Status</th><th>Premium</th><th>Actions</th></tr>
@@ -601,6 +658,7 @@ function renderAdmin(error) {
           <td>${x.premium ? '⭐ Yes' : 'No'}</td>
           <td>
             <button class="btn small ghost" onclick="adminPremium('${x.id}',${x.premium?'false':'true'})">${x.premium?'Remove premium':'Give premium'}</button>
+            <button class="btn small ghost" onclick="adminResetCode('${x.id}')">Reset code</button>
             <button class="btn small danger" onclick="adminRemove('${x.id}','${esc(x.name)}')">Remove</button>
           </td></tr>`).join('')}
       </table></div>
@@ -628,6 +686,14 @@ window.adminVerify = async function(uid, decision){
 window.adminPremium = async function(uid, premium){
   try { await api('/api/admin/premium', {admin:true, body:{userId: uid, premium}}); renderAdmin(); }
   catch(e){ alert(e.message); }
+};
+window.adminResetCode = async function(uid){
+  if (!confirm('Generate a new 6-digit password reset code for this member? Old codes will stop working.')) return;
+  try {
+    const d = await api('/api/admin/password-reset-code', {admin:true, body:{userId: uid}});
+    alert('Reset code for ' + d.name + ' (' + d.email + '):\n\n' + d.code + '\n\nValid 30 minutes, one-time use. Tell this code only to the member after checking they wrote from their registered email.');
+    renderAdmin();
+  } catch(e){ alert(e.message); }
 };
 window.adminRemove = async function(uid, name){
   if (!confirm('Remove ' + name + ' permanently? This deletes their account, matches and chats.')) return;
