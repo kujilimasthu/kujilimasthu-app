@@ -9,6 +9,12 @@ const path = require('node:path');
 const PORT = 3100 + Math.floor(Math.random() * 500);
 const BASE = `http://127.0.0.1:${PORT}`;
 const dataFile = path.join(os.tmpdir(), `kj-smoke-${Date.now()}.json`);
+const backupDir = path.join(os.tmpdir(), `kj-smoke-backups-${Date.now()}`);
+// Pre-existing backup from "before an update": must never be overwritten.
+fs.mkdirSync(backupDir, { recursive: true });
+const sentinelName = 'data-2000-01-01-000000.json';
+const sentinelBody = JSON.stringify({ sentinel: 'old-backup-do-not-touch' });
+fs.writeFileSync(path.join(backupDir, sentinelName), sentinelBody);
 const TINY_JPEG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAAQABADAREAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwEf/9k=';
 
 let passed = 0, failed = 0;
@@ -31,7 +37,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
   const server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, PORT: String(PORT), DATA_FILE: dataFile, ADMIN_USER: 'admin', ADMIN_PASS: 'test-admin-pass' },
+    env: { ...process.env, PORT: String(PORT), DATA_FILE: dataFile, BACKUP_DIR: backupDir, BACKUP_INTERVAL_MS: '1000', BACKUP_KEEP: '50', ADMIN_USER: 'admin', ADMIN_PASS: 'test-admin-pass' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   let serverLog = '';
@@ -133,6 +139,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const cfg = await req('GET', '/api/premium/config');
     check('premium config ₹49, razorpay placeholder off',
       cfg.json.amountPaise === 4900 && cfg.json.razorpayConfigured === false, cfg.text);
+    check('premium config UPI id/link/qr/support',
+      cfg.json.upi?.id === 'chinnuajesh@axl' && cfg.json.upi?.amount === 49 &&
+      cfg.json.upi?.payLink === 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR' &&
+      cfg.json.upi?.qr === '/upi-qr.svg' && cfg.json.upi?.supportEmail === 'support@kujilimasthu.com', cfg.text);
+    const upiQr = await fetch(BASE + '/upi-qr.svg');
+    const upiQrText = await upiQr.text();
+    check('GET /upi-qr.svg serves QR svg',
+      upiQr.status === 200 && (upiQr.headers.get('content-type') || '').includes('image/svg+xml') &&
+      upiQrText.includes('<svg') && upiQrText.includes('UPI QR code'), upiQrText.slice(0, 120));
+    check('app page shows UPI payment + screenshot instructions',
+      home.text.includes('chinnuajesh@axl') &&
+      home.text.includes('upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR') &&
+      home.text.includes('/upi-qr.svg') && home.text.includes('support@kujilimasthu.com'));
     const premReq = await req('POST', '/api/premium/request', {}, b.json.token);
     check('premium request accepted', premReq.status === 200, premReq.text);
     const premOn = await req('POST', '/api/admin/premium', { userId: b.json.user.id, premium: true }, at);
@@ -191,9 +210,30 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const resetLogin = await req('POST', '/api/login', { email: 'anitha@test.in', password: 'resetpassword123' });
     check('login with reset password', resetLogin.status === 200 && !!resetLogin.json.token, resetLogin.text);
 
+    console.log('== automatic backups ==');
+    await sleep(1300); // let at least one interval backup fire after startup
+    const backupNames = fs.readdirSync(backupDir).filter((n) => n.endsWith('.json'));
+    const newBackups = backupNames.filter((n) => n !== sentinelName);
+    check('startup + interval backups created', newBackups.length >= 2, backupNames.join(','));
+    check('backup filenames unique', new Set(backupNames).size === backupNames.length);
+    check('pre-existing backup never overwritten',
+      fs.readFileSync(path.join(backupDir, sentinelName), 'utf8') === sentinelBody);
+    let allValid = true, hasUsers = false;
+    for (const n of newBackups) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.join(backupDir, n), 'utf8'));
+        if (Array.isArray(parsed.users) && parsed.users.length) hasUsers = true;
+      } catch { allValid = false; }
+    }
+    check('all backups are valid JSON snapshots', allValid);
+    check('latest backups contain registered users', hasUsers);
+    const health = await req('GET', '/health');
+    check('health reports last backup', !!health.json.lastBackup && backupNames.includes(health.json.lastBackup), health.text);
+
   } finally {
     server.kill();
     try { fs.unlinkSync(dataFile); } catch {}
+    try { fs.rmSync(backupDir, { recursive: true, force: true }); } catch {}
   }
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed) { console.log('--- server log ---\n' + serverLog); process.exit(1); }
