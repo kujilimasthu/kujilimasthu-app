@@ -511,7 +511,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       home.text.includes('Edit profile') && home.text.includes('Email (locked)') &&
       home.text.includes('email is locked and cannot be changed') &&
       home.text.includes('A perfect Sunday is...') && home.text.includes('Discover about me') &&
-      home.text.includes('Complete your profile') && home.text.includes('Forgot / reset password') &&
+      home.text.includes('Complete your profile') && !home.text.includes('Change password') &&
       home.text.includes('Reset password') && home.text.includes('Delete my account') &&
       home.text.includes('Do you really want to delete') && home.text.includes('Yes, request deletion') &&
       home.text.includes('Cancel delete request') && home.text.includes('Deletion requests') &&
