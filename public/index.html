@@ -4,89 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kujilimasthu - No Fake, Only Real Love</title>
-<meta name="description" content="Kujilimasthu dating app. Selfie-verified profiles, manually approved. No Fake, Only Real Love. Girls: hide your photo, Premium FREE. Premium one-time ₹49, everything unlocked, no monthly charge. 18+ only.">
-<meta name="theme-color" content="#160a24">
+<meta name="description" content="Kujilimasthu dating app. Selfie-verified profiles, manually approved. No Fake, Only Real Love. Women: hide your photo, Premium FREE. Premium one-time ₹49, everything unlocked, no monthly charge. 18+ only.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/logo.webp">
 <link rel="apple-touch-icon" href="/logo.webp">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#160a24;--card:#241038;--card2:#2e1547;--pink:#e91e7f;--violet:#8b3dff;--text:#f7f0ff;--muted:#c9b8e6;--line:#4a2a6b;--gold:#ffc24b;--ok:#2ecc71;--bad:#ff5a5a}
+:root{--bg:#fff7f9;--card:#ffffff;--card2:#fff0f4;--pink:#d81b60;--pink-dark:#ad1457;--pink-soft:#fce4ec;--text:#2b1220;--muted:#6d5560;--line:#f3d3de;--ok:#1b7f4d;--bad:#c62828;--shadow:0 10px 30px rgba(216,27,96,.08)}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{background:radial-gradient(900px 500px at 80% -10%,#4b1470 0,transparent 60%),radial-gradient(700px 500px at -10% 20%,#5c0f3d 0,transparent 55%),var(--bg);min-height:100dvh}
+body{background:linear-gradient(180deg,#ffffff 0,#fff7f9 340px,#fff7f9 100%);min-height:100dvh}
 #app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px calc(86px + env(safe-area-inset-bottom))}
-a{color:#ff8fb8}
+h1{font-size:30px;letter-spacing:-.5px}h2{letter-spacing:-.3px}
+a{color:var(--pink-dark)}
 button{font:inherit;cursor:pointer}
-.btn{display:block;width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;font-weight:700;font-size:16px;margin:10px 0}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:16px;background:var(--pink);color:#fff;font-weight:700;font-size:16px;margin:10px 0;box-shadow:0 8px 20px rgba(216,27,96,.22)}
+.btn:hover{background:var(--pink-dark)}
 .btn:disabled{opacity:.55}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--pink-dark);box-shadow:none}
 .btn.small{width:auto;padding:9px 16px;font-size:14px;display:inline-block;margin:4px 4px 4px 0}
-.btn.danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
-input,select,textarea{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#1d0b33;color:var(--text);font:inherit;margin:6px 0 12px}
-label{font-size:14px;color:var(--muted)}
+.btn.danger{background:#fff;border:1px solid var(--bad);color:var(--bad);box-shadow:none}
+input,select,textarea{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--text);font:inherit;margin:6px 0 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pink-soft);border-color:var(--pink)}
+label{font-size:14px;color:var(--muted);font-weight:600}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:12px 0}
 .check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--pink)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
 .hero{text-align:center;padding:34px 0 6px}
-.hero img{width:118px;height:118px;border-radius:28px;box-shadow:0 18px 50px rgba(233,30,127,.35)}
+.hero img{width:118px;height:118px;border-radius:28px;box-shadow:0 18px 40px rgba(216,27,96,.18)}
 .wordmark{font-size:38px;font-weight:900;letter-spacing:-.5px;margin:14px 0 2px}
 .wordmark span{color:var(--pink)}
 .tagline{font-size:19px;font-weight:700;margin:4px 0}
 .sub{color:var(--muted);line-height:1.55}
 .badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
-.badge{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;background:rgba(255,255,255,.04)}
-.tabs{display:flex;background:#1d0b33;border:1px solid var(--line);border-radius:16px;padding:4px;margin:16px 0}
+.badge{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;background:var(--card2);color:var(--pink-dark);font-weight:600}
+.tabs{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px;margin:16px 0}
 .tabs button{flex:1;padding:12px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-weight:700}
-.tabs button.on{background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff}
-.err{background:rgba(255,90,90,.13);border:1px solid var(--bad);color:#ffb3b3;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
-.okmsg{background:rgba(46,204,113,.13);border:1px solid var(--ok);color:#a9f0c5;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
+.tabs button.on{background:var(--pink);color:#fff}
+.err{background:#fdecec;border:1px solid #f2b8b8;color:#8e1f1f;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
+.okmsg{background:#e9f7ef;border:1px solid #b5e0c6;color:#145c37;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
 .foot{text-align:center;color:var(--muted);font-size:13px;padding:22px 0;line-height:2}
 .foot a{color:var(--muted)}
 .topbar{display:flex;align-items:center;gap:10px;padding:16px 0 4px}
 .topbar img{width:40px;height:40px;border-radius:11px}
 .topbar .wm{font-size:22px;font-weight:900}.topbar .wm span{color:var(--pink)}
 .topbar .sp{flex:1}
-.step{display:flex;gap:14px}.step .n{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--violet));display:flex;align-items:center;justify-content:center;font-weight:900}
+.step{display:flex;gap:14px}.step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
 .preview{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin:10px 0;display:none}
-.pose{font-size:22px;font-weight:900;text-align:center;background:#1d0b33;border:1px dashed var(--pink);border-radius:16px;padding:18px;margin:12px 0}
+.pose{font-size:22px;font-weight:900;text-align:center;background:var(--card2);border:1px dashed var(--pink);color:var(--pink-dark);border-radius:16px;padding:18px;margin:12px 0}
 .deckwrap{position:relative;margin-top:12px}
-.swipecard{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.swipecard{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 20px 45px rgba(216,27,96,.13)}
 .swipecard img.ph{width:100%;height:52dvh;min-height:340px;object-fit:cover;display:block;pointer-events:none}
-.hiddenph{width:100%;height:52dvh;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:radial-gradient(420px 300px at 50% 30%,rgba(233,30,127,.35),transparent 70%),linear-gradient(160deg,#3a1660,#241038 60%,#160a24);pointer-events:none}
-.hiddenph .lock{font-size:72px;filter:blur(.4px)}
-.hiddenph .ht{font-size:22px;font-weight:900}
+.hiddenph{width:100%;height:52dvh;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:linear-gradient(165deg,#ffffff,#fce4ec);pointer-events:none}
+.hiddenph .lock{font-size:64px}
+.hiddenph .ht{font-size:22px;font-weight:900;color:var(--pink-dark)}
 .hiddenph .hs{color:var(--muted);line-height:1.5;max-width:300px}
-.avatarph{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,var(--pink),var(--violet))}
+.avatarph{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--pink-soft);color:var(--pink-dark)}
 .modal .avatarph{width:130px;height:130px;font-size:54px;margin:0 auto;border:4px solid var(--pink)}
-.swipecard .info{padding:16px 18px 18px}
-.swipecard h2{margin:0 0 4px;font-size:27px}
-.verified{color:var(--ok);font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted)}
-.actions{display:flex;justify-content:center;gap:22px;margin:20px 0 6px}
-.act{width:68px;height:68px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:28px;color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.act.like{background:linear-gradient(135deg,var(--pink),var(--violet));border:0}
-.act.super{color:var(--gold);width:58px;height:58px;font-size:24px;align-self:center}
+.swipecard .info{padding:18px 20px 20px}
+.swipecard h2{margin:0 0 6px;font-size:27px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.verified{color:var(--ok);font-size:13px;background:#e9f7ef;border:1px solid #b5e0c6;border-radius:999px;padding:4px 10px;font-weight:800;white-space:nowrap}
+.profile-meta{color:var(--muted);font-size:15px;line-height:1.5}
+.profile-bio{color:var(--text);line-height:1.6;margin:12px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{font-size:12px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 10px;color:var(--pink-dark);font-weight:600}
+.actions{display:flex;justify-content:center;align-items:center;gap:22px;margin:20px 0 6px}
+.act{width:68px;height:68px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:28px;color:var(--muted);box-shadow:var(--shadow)}
+.act.like{background:var(--pink);border:0;color:#fff;box-shadow:0 12px 26px rgba(216,27,96,.3)}
+.act.super{color:var(--pink-dark);width:58px;height:58px;font-size:24px}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);line-height:1.6}
-.bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(22,10,36,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20}
 .bottomnav .in{max-width:480px;margin:0 auto;display:flex;padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav button{flex:1;background:none;border:0;color:var(--muted);padding:11px 0 9px;font-size:11px;font-weight:700}
 .bottomnav button .ic{display:block;font-size:22px;margin-bottom:2px}
-.bottomnav button.on{color:#ff8fb8}
-.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;color:var(--text)}
+.bottomnav button.on{color:var(--pink-dark)}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;color:var(--text);box-shadow:var(--shadow)}
+.row>span{flex:1;min-width:0}
 .row img{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:none}
-.row .t{font-weight:800;font-size:17px}.row .s{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:290px}
+.row .t{font-weight:800;font-size:17px}.row .s{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
 .chatbox{display:flex;flex-direction:column;gap:8px;padding:14px 0}
-.bubble{max-width:80%;padding:11px 15px;border-radius:18px;line-height:1.45;background:var(--card2);align-self:flex-start;border-bottom-left-radius:6px}
-.bubble.mine{background:linear-gradient(90deg,var(--pink),var(--violet));align-self:flex-end;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
-.chatbar{position:fixed;left:0;right:0;bottom:0;background:rgba(22,10,36,.96);border-top:1px solid var(--line);z-index:21}
+.bubble{max-width:80%;padding:11px 15px;border-radius:18px;line-height:1.45;background:var(--card2);color:var(--text);align-self:flex-start;border-bottom-left-radius:6px}
+.bubble.mine{background:var(--pink);color:#fff;align-self:flex-end;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+.chatbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);z-index:21}
 .chatbar .in{max-width:480px;margin:0 auto;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .chatbar input{margin:0;flex:1}
-.chatbar button{flex:none;padding:0 22px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;font-weight:800}
-.modal{position:fixed;inset:0;background:rgba(10,4,20,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:22px}
-.modal .box{background:var(--card);border:1px solid var(--pink);border-radius:26px;padding:28px;text-align:center;max-width:400px;width:100%}
+.chatbar button{flex:none;padding:0 22px;border:0;border-radius:14px;background:var(--pink);color:#fff;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(43,18,32,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:22px}
+.modal .box{background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;text-align:center;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(43,18,32,.22)}
 .modal img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink)}
-.price{font-size:42px;font-weight:900}.price small{font-size:16px;color:var(--muted)}
+.price{font-size:42px;font-weight:900;color:var(--pink-dark)}.price small{font-size:16px;color:var(--muted)}
 ul.tick{line-height:2;padding-left:22px;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid2 img{width:100%;height:210px;object-fit:cover;border-radius:14px}
@@ -96,60 +102,56 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .hint{font-size:13px;color:var(--muted);line-height:1.55}
 a.btn{text-align:center;text-decoration:none}
-.upi{text-align:center;background:#1d0b33;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.upi{text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .upi img{width:220px;max-width:80%;height:auto;border-radius:12px;background:#fff}
 .upi .uid{font-size:17px;font-weight:800;word-break:break-all;margin:10px 0 2px}
 .upi ol{text-align:left;color:var(--muted);line-height:1.7;padding-left:22px;margin:10px 0}
 
 /* ---------- landing page (logged-out) ---------- */
 #app.wide{max-width:1080px;padding-bottom:0}
-.lp-head{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:14px 0;background:linear-gradient(180deg,rgba(22,10,36,.97),rgba(22,10,36,.88));backdrop-filter:blur(10px)}
+.lp-head{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:14px 0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .lp-head img{width:42px;height:42px;border-radius:12px;flex:none}
 .lp-brand{font-size:23px;font-weight:900;letter-spacing:-.5px;white-space:nowrap}
 .lp-brand span{color:var(--pink)}
 .lp-head .sp{flex:1}
-.lp-btn{display:inline-block;border:0;border-radius:999px;padding:13px 24px;font-weight:800;font-size:16px;text-decoration:none;text-align:center;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;box-shadow:0 12px 30px rgba(233,30,127,.35);cursor:pointer;font-family:inherit}
-.lp-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.lp-btn{display:inline-block;border:0;border-radius:999px;padding:13px 24px;font-weight:800;font-size:16px;text-decoration:none;text-align:center;background:var(--pink);color:#fff;box-shadow:0 10px 24px rgba(216,27,96,.25);cursor:pointer;font-family:inherit}
+.lp-btn:hover{background:var(--pink-dark)}
+.lp-btn.ghost{background:#fff;border:1px solid var(--line);color:var(--pink-dark);box-shadow:none}
 .lp-head .lp-btn{padding:10px 18px;font-size:14px;white-space:nowrap}
-.lp-hero{display:grid;gap:30px;align-items:center;padding:36px 0 26px;text-align:center}
-.lp-eyebrow{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#ffb3d1}
+.lp-hero{display:grid;gap:30px;align-items:center;padding:40px 0 28px;text-align:center}
+.lp-eyebrow{display:inline-block;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--pink-dark)}
 .lp-hero h1{font-size:clamp(36px,8vw,58px);line-height:1.08;margin:18px 0 14px;letter-spacing:-1px}
-.lp-hero h1 .grad{background:linear-gradient(90deg,#ff5da2,#b478ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-hero h1 .grad{color:var(--pink)}
 .lp-lead{color:var(--muted);font-size:18px;line-height:1.65;max-width:560px;margin:0 auto}
 .lp-ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:26px 0 14px}
 .lp-ctas .lp-btn{min-width:170px;padding:16px 28px}
 .lp-note{color:var(--muted);font-size:14px;line-height:1.6}
 .lp-visual{max-width:400px;margin:0 auto;width:100%}
-.lp-logo-card{background:linear-gradient(160deg,rgba(233,30,127,.22),rgba(139,61,255,.16)),var(--card);border:1px solid var(--line);border-radius:32px;padding:32px 24px;box-shadow:0 30px 70px rgba(0,0,0,.45);text-align:center}
-.lp-logo-card img{width:168px;height:168px;border-radius:40px;box-shadow:0 20px 50px rgba(233,30,127,.4)}
-.lp-logo-card .wm{font-size:30px;font-weight:900;margin-top:16px;letter-spacing:-.5px}
-.lp-logo-card .wm span{color:var(--pink)}
-.lp-logo-card .tg{color:var(--muted);font-weight:700;margin-top:4px}
-.lp-float{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(36,16,56,.95);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-top:12px;font-size:14px;line-height:1.45}
+.lp-float{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-top:12px;font-size:14px;line-height:1.45;box-shadow:var(--shadow)}
 .lp-float svg{flex:none}
-.lp-sec{padding:32px 0 6px}
+.lp-sec{padding:38px 0 8px}
 .lp-sec h2{font-size:clamp(26px,5vw,36px);margin:0 0 8px;letter-spacing:-.5px;text-align:center}
-.lp-sub2{color:var(--muted);text-align:center;line-height:1.6;max-width:620px;margin:0 auto 22px}
+.lp-sub2{color:var(--muted);text-align:center;line-height:1.65;max-width:640px;margin:0 auto 24px}
 .lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
-.lp-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.lp-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
 .lp-card h3{margin:14px 0 8px;font-size:18px}
-.lp-card p{color:var(--muted);line-height:1.6;margin:0;font-size:15px}
-.lp-ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(233,30,127,.28),rgba(139,61,255,.28));border:1px solid var(--line)}
-.lp-stepn{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--violet));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
-.lp-women{background:linear-gradient(150deg,rgba(233,30,127,.2),rgba(139,61,255,.14)),var(--card);border:1px solid #6d2a63;border-radius:28px;padding:28px 24px}
+.lp-card p{color:var(--muted);line-height:1.65;margin:0;font-size:15px}
+.lp-ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--card2);border:1px solid var(--line)}
+.lp-stepn{width:44px;height:44px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+.lp-women{background:var(--card2);border:1px solid var(--line);border-radius:28px;padding:30px 24px}
 .lp-women h2{text-align:left}
 .lp-women .lp-sub2{text-align:left;margin:0 0 22px}
 .lp-price-card{text-align:center;max-width:460px;margin:0 auto}
 .lp-price-card ul{text-align:left}
-details.lp-faq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 20px;margin:10px 0}
+details.lp-faq{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 20px;margin:10px 0;box-shadow:var(--shadow)}
 details.lp-faq summary{font-weight:800;cursor:pointer;font-size:16px;padding:6px 0}
 details.lp-faq p{color:var(--muted);line-height:1.65;margin:8px 0 6px}
-.lp-final{text-align:center;background:linear-gradient(150deg,rgba(233,30,127,.25),rgba(139,61,255,.18)),var(--card);border:1px solid var(--line);border-radius:28px;padding:36px 24px;margin:36px 0 10px}
+.lp-final{text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:28px;padding:38px 24px;margin:38px 0 10px}
 .lp-final h2{margin-top:0}
 .lp-final .lp-ctas{justify-content:center}
 .lp-final .lp-lead{margin:0 auto}
 @media(min-width:820px){
-  .lp-hero{grid-template-columns:1.1fr .9fr;text-align:left;padding:54px 0 42px}
+  .lp-hero{grid-template-columns:1.1fr .9fr;text-align:left;padding:58px 0 44px}
   .lp-lead{margin:0}
   .lp-ctas{justify-content:flex-start}
 }
@@ -162,30 +164,47 @@ details.lp-faq p{color:var(--muted);line-height:1.65;margin:8px 0 6px}
   .lp-women h2,.lp-women .lp-sub2{text-align:center}
 }
 @media(max-width:380px){.lp-brand{font-size:15px}}
-
-.lp-photo-card{position:relative;border-radius:32px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.lp-photo-card{position:relative;border-radius:32px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 55px rgba(216,27,96,.16)}
 .lp-photo-card>img{width:100%;height:auto;display:block;aspect-ratio:3/2;object-fit:cover}
-.lp-photo-brand{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:38px 20px 16px;background:linear-gradient(180deg,transparent,rgba(16,5,30,.92));text-align:left}
-.lp-photo-brand img{width:52px;height:52px;border-radius:15px;flex:none;box-shadow:0 10px 26px rgba(233,30,127,.45)}
+.lp-photo-brand{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:38px 20px 16px;background:linear-gradient(180deg,transparent,rgba(43,18,32,.78));text-align:left;color:#fff}
+.lp-photo-brand img{width:52px;height:52px;border-radius:15px;flex:none}
 .lp-photo-brand .wm{font-size:24px;font-weight:900;letter-spacing:-.5px;line-height:1.1}
-.lp-photo-brand .wm span{color:#ff5da2}
-.lp-photo-brand .tg{color:#e8dcff;font-size:14px;font-weight:700}
+.lp-photo-brand .wm span{color:#f8bbd0}
+.lp-photo-brand .tg{color:#fce4ec;font-size:14px;font-weight:700}
 .lp-best{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
-.lp-best-item{display:flex;gap:13px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px 18px;text-align:left}
+.lp-best-item{display:flex;gap:13px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 18px;text-align:left;box-shadow:var(--shadow)}
 .lp-best-item svg{flex:none;margin-top:2px}
 .lp-best-item strong{display:block;font-size:16px;margin-bottom:3px}
 .lp-best-item span{color:var(--muted);font-size:14px;line-height:1.55}
-.lp-compare-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+.lp-compare-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:22px;background:#fff;box-shadow:var(--shadow)}
 table.lp-compare{width:100%;border-collapse:collapse;font-size:15px;min-width:340px}
-table.lp-compare th,table.lp-compare td{padding:14px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45}
+table.lp-compare th,table.lp-compare td{padding:14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45}
 table.lp-compare tr:last-child td{border-bottom:0}
-table.lp-compare th{font-size:16px;background:rgba(255,255,255,.04)}
-table.lp-compare th.prem{color:#ffb3d1}
+table.lp-compare th{font-size:16px;background:var(--card2)}
+table.lp-compare th.prem{color:var(--pink-dark)}
 table.lp-compare td:first-child{font-weight:700}
-table.lp-compare .yes{color:#a9f0c5;font-weight:800}
-table.lp-compare .no{color:#ffb3b3;font-weight:800}
-.freebanner{background:rgba(255,194,75,.12);border:1px solid var(--gold);color:#ffe1a3;border-radius:16px;padding:12px 15px;margin:14px 0 0;font-size:14px;line-height:1.55;text-align:center}
-.act.locked{opacity:.75}
+table.lp-compare .yes{color:var(--ok);font-weight:800}
+table.lp-compare .no{color:var(--muted);font-weight:800}
+.freebanner{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:12px 15px;margin:14px 0 0;font-size:14px;line-height:1.55;text-align:center}
+.act.locked{opacity:.65}
+
+/* example profile showcase (illustrative only, not members) */
+.lp-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;align-items:stretch}
+.ex-card{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column}
+.ex-media{height:230px;flex:none;position:relative;background:var(--card2)}
+.ex-media img{width:100%;height:100%;object-fit:cover;display:block}
+.ex-hidden{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px;background:linear-gradient(165deg,#ffffff,#fce4ec)}
+.ex-hidden .lock{font-size:52px}
+.ex-hidden strong{color:var(--pink-dark);font-size:19px}
+.ex-hidden span{color:var(--muted);font-size:14px;line-height:1.5}
+.ex-chat{height:100%;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:24px;background:linear-gradient(165deg,#ffffff,#fff0f4)}
+.ex-chat .bubble{font-size:15px}
+.ex-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:7px;flex:1}
+.ex-label{align-self:flex-start;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--pink-dark);background:var(--pink-soft);border-radius:999px;padding:5px 10px}
+.ex-body h3{margin:2px 0 0;font-size:20px}
+.ex-meta{color:var(--muted);font-size:14px;line-height:1.55}
+.ex-body .chips{margin-top:4px}
+.ex-note{margin-top:auto;padding-top:10px;color:var(--muted);font-size:14px;line-height:1.55;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -245,7 +264,7 @@ window.go = function(v){ view=v; chatWith=null; clearInterval(chatTimer); render
 
 // ---------- landing page (logged out) ----------
 const LP_ICON = (paths) =>
-  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff8fb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d81b60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const IC_SHIELD = LP_ICON('<path d="M12 3l7 2.8V11c0 4.6-3 7.7-7 9.5C8 18.7 5 15.6 5 11V5.8z"/><path d="m9 11.6 2.1 2.1L15.4 9.4"/>');
 const IC_CAMERA = LP_ICON('<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>');
 const IC_EYEOFF = LP_ICON('<path d="M3 12s3.4-6 9-6c2 0 3.7.8 5.1 1.9M21 12s-3.4 6-9 6c-2 0-3.7-.8-5.1-1.9"/><path d="m4 4 16 16"/>');
@@ -278,7 +297,7 @@ function renderLanding() {
         <button class="lp-btn" onclick="setTab('create')">Register Now</button>
         <button class="lp-btn ghost" onclick="setTab('login')">Login</button>
       </div>
-      <p class="lp-note">Free to join &amp; view profiles · Premium one-time ₹49 · Girls: Premium FREE · 18+ only</p>
+      <p class="lp-note">Free to join &amp; view profiles · Premium one-time ₹49 · Women: Premium FREE · 18+ only</p>
     </div>
     <div class="lp-visual">
       <div class="lp-photo-card">
@@ -291,7 +310,7 @@ function renderLanding() {
       </div>
       <div class="lp-float">${IC_SHIELD}<span><strong>Selfie-verified only</strong><br>Only approved, verified members appear in Discover.</span></div>
       <div class="lp-float">${IC_EYEOFF}<span><strong>Photo hide for women</strong><br>Only people you match with can see your photo.</span></div>
-      <div class="lp-float">${IC_STAR}<span><strong>Premium FREE for girls</strong><br>For everyone else: one-time ₹49 unlocks everything. No monthly charge.</span></div>
+      <div class="lp-float">${IC_STAR}<span><strong>Premium FREE for women</strong><br>For everyone else: one-time ₹49 unlocks everything. No monthly charge.</span></div>
     </div>
   </section>
 
@@ -304,7 +323,45 @@ function renderLanding() {
       <div class="lp-card"><div class="lp-stepn">2</div><h3>Verify with a pose selfie</h3>
         <p>Upload one clear real photo of you. We give you a random pose — copy it in a fresh live selfie. Our team compares both photos by hand: same face + correct pose = approved. Your selfie stays private and is never shown on your profile.</p></div>
       <div class="lp-card"><div class="lp-stepn">3</div><h3>Get approved, then meet</h3>
-        <p>Approved members get the verified badge and can view verified profiles free. To like someone, see who liked you and chat, you need Premium — one-time ₹49 for men, FREE for girls. If you like each other, it is a match and chat opens.</p></div>
+        <p>Approved members get the verified badge and can view verified profiles free. To like someone, see who liked you and chat, you need Premium — one-time ₹49 for men, FREE for women. If you like each other, it is a match and chat opens.</p></div>
+    </div>
+  </section>
+
+
+  <section class="lp-sec">
+    <h2>See how profiles look</h2>
+    <p class="lp-sub2">Example cards only, to show the format. Real members appear inside the app after selfie verification and manual approval — no fake profiles, ever.</p>
+    <div class="lp-examples">
+      <article class="ex-card">
+        <div class="ex-media"><img src="/hero.webp" alt="Illustrative photo of a couple talking over coffee" loading="lazy"></div>
+        <div class="ex-body">
+          <span class="ex-label">Example profile</span>
+          <h3>Verified profile <span class="verified">✅ Selfie verified</span></h3>
+          <div class="ex-meta">City · Looking for a real connection</div>
+          <div class="chips"><span class="chip">Music</span><span class="chip">Travel</span><span class="chip">Cooking</span></div>
+          <p class="ex-note">Approved members see the photo, city, bio and interests in Discover.</p>
+        </div>
+      </article>
+      <article class="ex-card">
+        <div class="ex-media"><div class="ex-hidden"><div class="lock">🔒</div><strong>Photo hidden</strong><span>She is selfie-verified ✅<br>Only people she matches with can see her photo.</span></div></div>
+        <div class="ex-body">
+          <span class="ex-label">Example profile</span>
+          <h3>Photo hidden by choice <span class="verified">✅ Selfie verified</span></h3>
+          <div class="ex-meta">Women control who sees their photo</div>
+          <div class="chips"><span class="chip">Private</span><span class="chip">Safe</span><span class="chip">Verified</span></div>
+          <p class="ex-note">The real photo is never sent to non-matches. Match first, then the photo opens.</p>
+        </div>
+      </article>
+      <article class="ex-card">
+        <div class="ex-media"><div class="ex-chat" aria-hidden="true"><div class="bubble">Hello! Nice to meet you.</div><div class="bubble mine">Hello! You seem real and kind.</div></div></div>
+        <div class="ex-body">
+          <span class="ex-label">Example profile</span>
+          <h3>Match, then chat</h3>
+          <div class="ex-meta">Chat opens only after a mutual match</div>
+          <div class="chips"><span class="chip">Like</span><span class="chip">Match</span><span class="chip">Chat</span></div>
+          <p class="ex-note">Premium unlocks like, who liked you and chat — ₹49 one-time. Women pay ₹0.</p>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -312,15 +369,15 @@ function renderLanding() {
     <h2>Free vs Premium — everything, clearly</h2>
     <p class="lp-sub2">Other dating apps charge money for every feature — money to see photos, money to see requests, money to chat. Not here: <strong>one-time ₹49, everything unlocked.</strong> No separate charges. No monthly charge. No auto-renewal.</p>
     <div class="lp-compare-wrap"><table class="lp-compare">
-      <tr><th></th><th>Free</th><th class="prem">Premium<br><small>₹49 one-time<br>Girls: FREE</small></th></tr>
+      <tr><th></th><th>Free</th><th class="prem">Premium<br><small>₹49 one-time<br>Women: FREE</small></th></tr>
       <tr><td>Join &amp; selfie verification</td><td><span class="yes">✅ Free</span></td><td><span class="yes">✅ Free</span></td></tr>
-      <tr><td>View profiles &amp; photos</td><td><span class="yes">✅ Yes</span><br><small>(women who hide their photo show it only to matches)</small></td><td><span class="yes">✅ Yes</span></td></tr>
+      <tr><td>View profiles &amp; photos</td><td><span class="yes">✅ Yes</span><br><small>(photo-hide: matches only)</small></td><td><span class="yes">✅ Yes</span></td></tr>
       <tr><td>Pass / next profile</td><td><span class="yes">✅ Yes</span></td><td><span class="yes">✅ Yes</span></td></tr>
       <tr><td>Like / super-like (send request)</td><td><span class="no">❌ No</span></td><td><span class="yes">✅ Yes</span></td></tr>
       <tr><td>See who liked you</td><td><span class="no">❌ Count only</span></td><td><span class="yes">✅ Full profiles</span></td></tr>
       <tr><td>Chat with your matches</td><td><span class="no">❌ No</span></td><td><span class="yes">✅ Yes</span></td></tr>
       <tr><td>Unlimited swipes</td><td><span class="no">❌ View &amp; pass only</span></td><td><span class="yes">✅ Unlimited</span></td></tr>
-      <tr><td>Price</td><td><strong>₹0</strong></td><td><strong>₹49 one-time</strong> — pay once, everything free after that. <strong>Girls pay ₹0.</strong></td></tr>
+      <tr><td>Price</td><td><strong>₹0</strong></td><td><strong>₹49 one-time</strong> — pay once, everything free after that. <strong>Women pay ₹0.</strong></td></tr>
     </table></div>
     <p class="lp-note" style="text-align:center;margin-top:14px">18+ only · Selfie verification compulsory · Every profile manually approved · Women can hide their photo from non-matches.</p>
   </section>
@@ -337,8 +394,8 @@ function renderLanding() {
         <span>Cartoons, AI faces, screenshots, stock, celebrity and group photos are rejected. One photo, one account.</span></div></div>
       <div class="lp-best-item">${IC_EYEOFF}<div><strong>Photo hide for women</strong>
         <span>Women can hide their photo from everyone except their matches — your photo, your control.</span></div></div>
-      <div class="lp-best-item">${IC_STAR}<div><strong>Premium FREE for girls</strong>
-        <span>Like, see who liked you and chat — free for girls, automatically active after verification approval. No payment, no waiting.</span></div></div>
+      <div class="lp-best-item">${IC_STAR}<div><strong>Premium FREE for women</strong>
+        <span>Like, see who liked you and chat — free for women, automatically active after verification approval. No payment, no waiting.</span></div></div>
       <div class="lp-best-item">${IC_LOCK}<div><strong>Selfie &amp; email stay private</strong>
         <span>Your verification selfie is never on your profile, and your email is never shown to members.</span></div></div>
       <div class="lp-best-item">${IC_CHAT}<div><strong>Report &amp; block</strong>
@@ -359,8 +416,8 @@ function renderLanding() {
       <div class="lp-grid">
         <div class="lp-card"><div class="lp-ic">${IC_EYEOFF}</div><h3>Hide my photo</h3>
           <p>Turn on <strong>Hide my photo</strong> in your profile and only people you match with can see your photo. Everyone else sees a hidden placeholder — your real photo is never sent to them.</p></div>
-        <div class="lp-card"><div class="lp-ic">${IC_STAR}</div><h3>Premium FREE for girls</h3>
-          <p>Girls get Premium FREE — like, see who liked you and chat, everything unlocked. It switches on automatically when your verification is approved. No payment, no waiting for activation.</p></div>
+        <div class="lp-card"><div class="lp-ic">${IC_STAR}</div><h3>Premium FREE for women</h3>
+          <p>Women get Premium FREE — like, see who liked you and chat, everything unlocked. It switches on automatically when your verification is approved. No payment, no waiting for activation.</p></div>
         <div class="lp-card"><div class="lp-ic">${IC_LOCK}</div><h3>Private by design</h3>
           <p>Your verification selfie is never shown on your profile, and your email is never shown to other members.</p></div>
       </div>
@@ -369,7 +426,7 @@ function renderLanding() {
 
   <section class="lp-sec">
     <h2>Premium — ₹49 one-time</h2>
-    <p class="lp-sub2">Pay once. Everything unlocked. Free plan lets you view profiles and pass only — liking, seeing who liked you and chatting are Premium. Girls get Premium FREE.</p>
+    <p class="lp-sub2">Pay once. Everything unlocked. Free plan lets you view profiles and pass only — liking, seeing who liked you and chatting are Premium. Women get Premium FREE.</p>
     <div class="lp-card lp-price-card">
       <div class="price">₹49<small> one-time</small></div>
       <ul class="tick">
@@ -380,7 +437,7 @@ function renderLanding() {
         <li>No separate charges for photo, request or chat</li>
         <li>No monthly charge. No auto-renewal. Ever.</li>
       </ul>
-      <p class="sub"><strong>How to pay:</strong> inside the app after joining, pay ₹49 by UPI (GPay / PhonePe / Paytm) using the QR code, email the payment screenshot to support@kujilimasthu.com, and tap “I have paid”. Our team verifies and activates Premium. Girls pay nothing — Premium is FREE and automatic after verification.</p>
+      <p class="sub"><strong>How to pay:</strong> inside the app after joining, pay ₹49 by UPI (GPay / PhonePe / Paytm) using the QR code, email the payment screenshot to support@kujilimasthu.com, and tap “I have paid”. Our team verifies and activates Premium. Women pay nothing — Premium is FREE and automatic after verification.</p>
       <button class="lp-btn" onclick="setTab('create')">Register Now</button>
     </div>
   </section>
@@ -402,17 +459,17 @@ function renderLanding() {
     <h2>Questions, answered honestly</h2>
     <p class="lp-sub2"></p>
     <details class="lp-faq"><summary>Is it free to join?</summary>
-      <p>Joining, selfie verification and viewing profiles are free. Free members can view profiles and pass, but cannot like, see who liked them (count only), or chat. Premium is a <strong>one-time ₹49</strong> that unlocks everything — and it is <strong>FREE for girls</strong>.</p></details>
+      <p>Joining, selfie verification and viewing profiles are free. Free members can view profiles and pass, but cannot like, see who liked them (count only), or chat. Premium is a <strong>one-time ₹49</strong> that unlocks everything — and it is <strong>FREE for women</strong>.</p></details>
     <details class="lp-faq"><summary>Why is selfie verification compulsory?</summary>
       <p>So nobody can use a fake, stolen or AI photo. You copy a random pose in a fresh selfie, our team compares it with your profile photo, and only then are you approved. Approval is manual, so it can take some time.</p></details>
     <details class="lp-faq"><summary>Who can see my photo?</summary>
       <p>Approved, verified members can see your profile photo in Discover. If you are a woman, you can turn on <strong>Hide my photo</strong> so only your matches can see it. Your verification selfie and your email are never shown to members.</p></details>
     <details class="lp-faq"><summary>How do I pay for Premium?</summary>
-      <p>Inside the app, by UPI (GPay / PhonePe / Paytm): scan the QR code or tap the pay button and pay the <strong>one-time ₹49</strong>, email the payment screenshot to support@kujilimasthu.com from your registered email, then tap “I have paid — request Premium”. Our team verifies the payment and activates Premium. There is no monthly charge and no auto-renewal. Girls get Premium FREE automatically after verification — no payment needed.</p></details>
+      <p>Inside the app, by UPI (GPay / PhonePe / Paytm): scan the QR code or tap the pay button and pay the <strong>one-time ₹49</strong>, email the payment screenshot to support@kujilimasthu.com from your registered email, then tap “I have paid — request Premium”. Our team verifies the payment and activates Premium. There is no monthly charge and no auto-renewal. Women get Premium FREE automatically after verification — no payment needed.</p></details>
     <details class="lp-faq"><summary>Is Premium monthly? Will you charge again?</summary>
-      <p>No. Premium is <strong>₹49 one-time</strong>. Pay once and everything stays unlocked — like, see who liked you, chat, unlimited swipes. No monthly charge, no auto-renewal, and no separate charges for photo, request or chat. Girls get Premium FREE.</p></details>
+      <p>No. Premium is <strong>₹49 one-time</strong>. Pay once and everything stays unlocked — like, see who liked you, chat, unlimited swipes. No monthly charge, no auto-renewal, and no separate charges for photo, request or chat. Women get Premium FREE.</p></details>
     <details class="lp-faq"><summary>What can I do without Premium?</summary>
-      <p>You can join free, complete selfie verification, view verified profiles and photos, and pass to the next profile. Liking, seeing who liked you and chatting need Premium (one-time ₹49, FREE for girls).</p></details>
+      <p>You can join free, complete selfie verification, view verified profiles and photos, and pass to the next profile. Liking, seeing who liked you and chatting need Premium (one-time ₹49, FREE for women).</p></details>
     <details class="lp-faq"><summary>Who can join Kujilimasthu?</summary>
       <p>Adults only — you must be 18 or older, and confirm it when you register. Kujilimasthu is for real, respectful people looking for a real connection.</p></details>
   </section>
@@ -442,8 +499,8 @@ function renderAuth(error, ok) {
     <img src="/logo.webp" alt="Kujilimasthu Infinity Hearts logo">
     <div class="wordmark">kujili<span>masthu</span></div>
     <div class="tagline">No Fake, Only Real Love</div>
-    <p class="sub">100% selfie-verified profiles. Every member proves they are real before viewing profiles, liking or chatting — our team checks every photo by hand. Free: view profiles. Premium one-time ₹49 (FREE for girls): like, who liked you &amp; chat.</p>
-    <div class="badges"><span class="badge">✅ Selfie verified</span><span class="badge">🚫 No fake profiles</span><span class="badge">🔞 18+ only</span><span class="badge">⭐ Premium ₹49 one-time · Girls FREE</span></div>
+    <p class="sub">100% selfie-verified profiles. Every member proves they are real before viewing profiles, liking or chatting — our team checks every photo by hand. Free: view profiles. Premium one-time ₹49 (FREE for women): like, who liked you &amp; chat.</p>
+    <div class="badges"><span class="badge">✅ Selfie verified</span><span class="badge">🚫 No fake profiles</span><span class="badge">🔞 18+ only</span><span class="badge">⭐ Premium ₹49 one-time · Women FREE</span></div>
   </div>
   <div class="tabs">
     <button class="${authTab==='create'?'on':''}" onclick="setTab('create')">Create account</button>
@@ -568,7 +625,7 @@ function renderVerify(error, ok) {
   <p class="sub">Fake photos are not accepted. Like the big dating apps, everyone on Kujilimasthu proves they are real before viewing profiles, liking or chatting. Our team checks every photo by hand.</p>
   ${errBox(error)}${ok ? `<div class="okmsg">${esc(ok)}</div>` : ''}
   ${pending ? `<div class="card"><h2>⏳ Verification pending</h2>
-    <p class="sub">Your profile photo and pose selfie are with our team. Approved = verified badge, then you can view profiles free. Like, who liked you &amp; chat need Premium — one-time ₹49, FREE for girls (automatic after approval). This usually takes a few hours.</p>
+    <p class="sub">Your profile photo and pose selfie are with our team. Approved = verified badge, then you can view profiles free. Like, who liked you &amp; chat need Premium — one-time ₹49, FREE for women (automatic after approval). This usually takes a few hours.</p>
     <div class="grid2">
       <figure><img src="${me.photo||''}" alt="Your profile photo"><figcaption>Profile photo</figcaption></figure>
       <figure><img src="${me.selfie||''}" alt="Your verification selfie"><figcaption>Pose selfie: ${esc(me.pose||'')}</figcaption></figure>
@@ -650,9 +707,9 @@ function drawCard(error) {
            <div class="hs">She is selfie-verified ✅<br>Only people she matches with can see her photo.</div></div>`
         : `<img class="ph" src="${u.photo}" alt="${esc(u.name)}">`}
       <div class="info">
-        <h2>${esc(u.name)}, ${u.age} <span class="verified" title="Selfie verified">✅</span></h2>
-        <div class="sub">📍 ${esc(u.city || 'Nearby')}${u.premium ? ' · ⭐ Premium' : ''}${u.photoHidden ? ' · 🔒 Photo hidden' : ''}</div>
-        ${u.bio ? `<p class="sub">${esc(u.bio)}</p>` : ''}
+        <h2>${esc(u.name)}, ${u.age} <span class="verified" title="Selfie verified">✅ Selfie verified</span></h2>
+        <div class="profile-meta">📍 ${esc(u.city || 'Nearby')}${u.premium ? ' · ⭐ Premium' : ''}${u.photoHidden ? ' · 🔒 Photo hidden' : ''}</div>
+        ${u.bio ? `<p class="profile-bio">${esc(u.bio)}</p>` : ''}
         ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
         <p class="hint" style="margin-top:14px"><a href="#" onclick="reportUser('${u.id}');return false">Report</a> · <a href="#" onclick="blockUser('${u.id}');return false">Block</a></p>
       </div>
@@ -664,7 +721,7 @@ function drawCard(error) {
     </div>
     <p class="hint" style="text-align:center">${me.premium
       ? 'Drag the card, or tap ✕ pass · ⭐ super · ❤️ like'
-      : '✕ Pass is free · ⭐ Super &amp; ❤️ Like are Premium (one-time ₹49, FREE for girls)'}</p>`
+      : '✕ Pass is free · ⭐ Super &amp; ❤️ Like are Premium (one-time ₹49, FREE for women)'}</p>`
   : `<div class="empty"><div style="font-size:54px">💞</div><h2>No more profiles right now</h2>
      <p>New verified members join every day. Check back soon — and tell your friends about Kujilimasthu!</p>
      <button class="btn" onclick="go('discover')">Refresh</button></div>`}
@@ -770,7 +827,7 @@ async function renderChat() {
       <div class="card" style="text-align:center">
         <div style="font-size:54px">💬</div>
         <h2>Chat is Premium</h2>
-        <p class="sub">Your match is saved — nothing is deleted. One-time ₹49 unlocks chat, like and who liked you. No monthly charge, no separate charges. Girls get Premium FREE.</p>
+        <p class="sub">Your match is saved — nothing is deleted. One-time ₹49 unlocks chat, like and who liked you. No monthly charge, no separate charges. Women get Premium FREE.</p>
         ${premiumCard()}
       </div>${bottomNav()}`;
     return;
@@ -827,7 +884,7 @@ async function renderLikes() {
       <div class="card" style="text-align:center">
         <div style="font-size:54px">❤️</div>
         <h2>${d.count} ${d.count===1?'person likes':'people like'} you</h2>
-        <p class="sub">See exactly who they are with Premium — one-time ₹49, everything unlocked. Girls get Premium FREE.</p>
+        <p class="sub">See exactly who they are with Premium — one-time ₹49, everything unlocked. Women get Premium FREE.</p>
         ${premiumCard()}
       </div>${bottomNav()}`;
     } else {
@@ -846,7 +903,7 @@ async function renderLikes() {
 const UPI_ID = 'chinnuajesh@axl';
 const UPI_PAY_LINK = 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR';
 function premiumCard() {
-  if (me.premiumFree) return `<div class="okmsg">⭐ <strong>Premium FREE for girls — active.</strong> Like, see who liked you and chat — everything is unlocked. No payment needed, ever.</div>`;
+  if (me.premiumFree) return `<div class="okmsg">⭐ <strong>Premium FREE for women — active.</strong> Like, see who liked you and chat — everything is unlocked. No payment needed, ever.</div>`;
   if (me.premium) return `<div class="okmsg">⭐ <strong>Premium active.</strong> One-time ₹49 paid — like, see who liked you and chat, everything unlocked. No monthly charge.</div>`;
   return `<div class="price">₹49<small> one-time</small></div>
   <p class="sub" style="text-align:left">Free plan: view profiles &amp; pass only. Premium unlocks everything — no separate charges for photo, request or chat, and no monthly/auto-renew charge.</p>
@@ -893,7 +950,7 @@ function renderProfile(msg) {
   <div class="card" style="text-align:center">
     ${me.photo ? `<img src="${me.photo}" alt="" style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink)">` : ''}
     <h2>${esc(me.name)}, ${me.age} ✅</h2>
-    <p class="sub">📍 ${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified · ${me.premiumFree ? '⭐ Premium FREE for girls' : me.premium ? '⭐ Premium (one-time)' : 'Free plan — view profiles only'}${me.hidePhoto ? '<br>🔒 Your photo is hidden from non-matches' : ''}</p>
+    <p class="sub">📍 ${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified · ${me.premiumFree ? '⭐ Premium FREE for women' : me.premium ? '⭐ Premium (one-time)' : 'Free plan — view profiles only'}${me.hidePhoto ? '<br>🔒 Your photo is hidden from non-matches' : ''}</p>
     ${me.bio ? `<p class="sub">${esc(me.bio)}</p>` : ''}
     ${me.interests && me.interests.length ? `<div class="chips" style="justify-content:center">${me.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
   </div>
@@ -1032,7 +1089,7 @@ function renderAdmin(error) {
         ${u.users.map(x => `<tr>
           <td>${x.photo ? `<img src="${x.photo}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle"> ` : ''}<strong>${esc(x.name)}</strong>, ${x.age}<br><span class="hint">${esc(x.email)}</span></td>
           <td>${esc(x.verifyStatus)}${x.premiumRequest ? '<br>⭐ requested' : ''}${x.hidePhoto ? '<br>🔒 photo hidden' : ''}</td>
-          <td>${x.premiumFree ? '⭐ Free (girls)' : x.premium ? '⭐ Yes (one-time)' : 'No'}</td>
+          <td>${x.premiumFree ? '⭐ Free (women)' : x.premium ? '⭐ Yes (one-time)' : 'No'}</td>
           <td>
             ${x.premiumFree ? '<span class="hint">auto-active</span>' : `<button class="btn small ghost" onclick="adminPremium('${x.id}',${x.premium?'false':'true'})">${x.premium?'Remove premium':'Give premium'}</button>`}
             <button class="btn small ghost" onclick="adminResetCode('${x.id}')">Reset code</button>
