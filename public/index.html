@@ -52,6 +52,12 @@ label{font-size:14px;color:var(--muted)}
 .deckwrap{position:relative;margin-top:12px}
 .swipecard{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .swipecard img.ph{width:100%;height:52dvh;min-height:340px;object-fit:cover;display:block;pointer-events:none}
+.hiddenph{width:100%;height:52dvh;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:radial-gradient(420px 300px at 50% 30%,rgba(233,30,127,.35),transparent 70%),linear-gradient(160deg,#3a1660,#241038 60%,#160a24);pointer-events:none}
+.hiddenph .lock{font-size:72px;filter:blur(.4px)}
+.hiddenph .ht{font-size:22px;font-weight:900}
+.hiddenph .hs{color:var(--muted);line-height:1.5;max-width:300px}
+.avatarph{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,var(--pink),var(--violet))}
+.modal .avatarph{width:130px;height:130px;font-size:54px;margin:0 auto;border:4px solid var(--pink)}
 .swipecard .info{padding:16px 18px 18px}
 .swipecard h2{margin:0 0 4px;font-size:27px}
 .verified{color:var(--ok);font-size:15px}
@@ -127,6 +133,14 @@ async function api(path, opts={}) {
   return data;
 }
 function errBox(e){ return e ? `<div class="err">${esc(e.message||e)}</div>` : ''; }
+// When a woman hides her photo, the server sends photo:null + photoHidden:true
+// to non-matches (the real photo never reaches this device). Show a generic
+// locked placeholder instead of an <img>.
+function avatarHtml(u){
+  return (u.photo && !u.photoHidden)
+    ? `<img src="${u.photo}" alt="">`
+    : `<span class="avatarph" title="Photo hidden" aria-label="Photo hidden">🔒</span>`;
+}
 function footer(){
   return `<div class="foot">18+ only · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds</a> · <a href="/grievance">Grievance</a><br>
   support@kujilimasthu.com · © Kujilimasthu</div>`;
@@ -353,10 +367,13 @@ function drawCard(error) {
   const u = deck[0];
   app.innerHTML = `${topbar()}${errBox(error)}
   ${u ? `<div class="deckwrap"><div class="swipecard" id="swipeCard">
-      <img class="ph" src="${u.photo}" alt="${esc(u.name)}">
+      ${u.photoHidden || !u.photo
+        ? `<div class="hiddenph"><div class="lock">🔒</div><div class="ht">Photo hidden</div>
+           <div class="hs">She is selfie-verified ✅<br>Only people she matches with can see her photo.</div></div>`
+        : `<img class="ph" src="${u.photo}" alt="${esc(u.name)}">`}
       <div class="info">
         <h2>${esc(u.name)}, ${u.age} <span class="verified" title="Selfie verified">✅</span></h2>
-        <div class="sub">📍 ${esc(u.city || 'Nearby')}${u.premium ? ' · ⭐ Premium' : ''}</div>
+        <div class="sub">📍 ${esc(u.city || 'Nearby')}${u.premium ? ' · ⭐ Premium' : ''}${u.photoHidden ? ' · 🔒 Photo hidden' : ''}</div>
         ${u.bio ? `<p class="sub">${esc(u.bio)}</p>` : ''}
         ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
         <p class="hint" style="margin-top:14px"><a href="#" onclick="reportUser('${u.id}');return false">Report</a> · <a href="#" onclick="blockUser('${u.id}');return false">Block</a></p>
@@ -405,7 +422,7 @@ window.swipe = async function(action) {
 function showMatch(u) {
   overlay.innerHTML = `<div class="modal"><div class="box">
     <div style="font-size:44px">🎉</div><h1>It's a match!</h1>
-    <img src="${u.photo}" alt="">
+    ${avatarHtml(u)}
     <p class="sub">You and <strong>${esc(u.name)}</strong> liked each other.</p>
     <button class="btn" onclick="closeMatch('${u.id}')">Send a message</button>
     <button class="btn ghost" onclick="overlay.innerHTML=''">Keep swiping</button>
@@ -436,7 +453,7 @@ async function renderMatches() {
     app.innerHTML = `${topbar()}<h1>Matches</h1>
     ${d.matches.length ? d.matches.map(u => `
       <button class="row" onclick="openChat('${u.id}')">
-        <img src="${u.photo}" alt="">
+        ${avatarHtml(u)}
         <span><span class="t">${esc(u.name)}, ${u.age} ✅</span><br>
         <span class="s">${u.lastMessage ? esc((u.lastMessage.mine?'You: ':'') + u.lastMessage.text) : 'Say hello 👋'}</span></span>
       </button>`).join('')
@@ -508,8 +525,8 @@ async function renderLikes() {
     } else {
       app.innerHTML = `${topbar()}<h1>Who liked you</h1>
       ${d.likes.length ? d.likes.map(u => `
-        <div class="row"><img src="${u.photo}" alt="">
-          <span><span class="t">${esc(u.name)}, ${u.age} ✅</span><br><span class="s">📍 ${esc(u.city||'Nearby')}</span></span>
+        <div class="row">${avatarHtml(u)}
+          <span><span class="t">${esc(u.name)}, ${u.age} ✅</span><br><span class="s">${u.photoHidden ? '🔒 Photo hidden · match to see it' : '📍 ' + esc(u.city||'Nearby')}</span></span>
         </div>`).join('')
       : '<div class="empty">No likes yet. A clear smiling photo helps a lot 📸</div>'}
       ${bottomNav()}`;
@@ -563,10 +580,17 @@ function renderProfile(msg) {
   <div class="card" style="text-align:center">
     ${me.photo ? `<img src="${me.photo}" alt="" style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink)">` : ''}
     <h2>${esc(me.name)}, ${me.age} ✅</h2>
-    <p class="sub">📍 ${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified · ${me.premium ? '⭐ Premium' : 'Free plan'}</p>
+    <p class="sub">📍 ${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified · ${me.premium ? '⭐ Premium' : 'Free plan'}${me.hidePhoto ? '<br>🔒 Your photo is hidden from non-matches' : ''}</p>
     ${me.bio ? `<p class="sub">${esc(me.bio)}</p>` : ''}
     ${me.interests && me.interests.length ? `<div class="chips" style="justify-content:center">${me.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
   </div>
+  ${me.gender === 'woman' ? `<div class="card"><h2>🔒 Photo privacy</h2>
+    <label class="check" style="font-size:16px;color:var(--text)">
+      <input type="checkbox" id="hidePhotoToggle" ${me.hidePhoto ? 'checked' : ''} onchange="toggleHidePhoto(this)">
+      <span><strong>Hide my photo</strong> — currently <strong>${me.hidePhoto ? 'ON' : 'OFF'}</strong></span>
+    </label>
+    <p class="sub">Only people you match with can see your photo. Everyone else sees a hidden placeholder instead of your photo. You can turn this on or off anytime.</p>
+  </div>` : ''}
   <div class="card"><h2>⭐ Premium</h2>${premiumCard()}</div>
   <div class="card"><h2>Edit profile</h2>
     <form id="profileForm">
@@ -618,6 +642,22 @@ function renderProfile(msg) {
     } catch(err){ alert(err.message); }
   });
 }
+
+window.toggleHidePhoto = async function(el){
+  const on = el.checked;
+  el.disabled = true;
+  try {
+    const d = await api('/api/profile', {body:{hidePhoto: on}});
+    me = d.user;
+    renderProfile(on
+      ? '🔒 Photo hidden ON. Only your matches can see your photo now.'
+      : 'Photo visible again. Approved members can see your photo.');
+  } catch(err){
+    el.checked = !on;
+    el.disabled = false;
+    alert(err.message);
+  }
+};
 
 // ---------- admin ----------
 function renderAdmin(error) {
@@ -676,8 +716,8 @@ function renderAdmin(error) {
       <div class="card" style="overflow-x:auto"><table>
         <tr><th>Name</th><th>Status</th><th>Premium</th><th>Actions</th></tr>
         ${u.users.map(x => `<tr>
-          <td><strong>${esc(x.name)}</strong>, ${x.age}<br><span class="hint">${esc(x.email)}</span></td>
-          <td>${esc(x.verifyStatus)}${x.premiumRequest ? '<br>⭐ requested' : ''}</td>
+          <td>${x.photo ? `<img src="${x.photo}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle"> ` : ''}<strong>${esc(x.name)}</strong>, ${x.age}<br><span class="hint">${esc(x.email)}</span></td>
+          <td>${esc(x.verifyStatus)}${x.premiumRequest ? '<br>⭐ requested' : ''}${x.hidePhoto ? '<br>🔒 photo hidden' : ''}</td>
           <td>${x.premium ? '⭐ Yes' : 'No'}</td>
           <td>
             <button class="btn small ghost" onclick="adminPremium('${x.id}',${x.premium?'false':'true'})">${x.premium?'Remove premium':'Give premium'}</button>
