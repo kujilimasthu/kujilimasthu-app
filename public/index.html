@@ -226,6 +226,17 @@ table.lp-compare .no{color:var(--muted);font-weight:800}
 .logo-std{width:42px;height:42px;border-radius:12px;flex:none}
 .lp-hero h1{font-weight:900}.lp-card,.lp-best-item,.ex-card{border-radius:26px}
 .ex-media{height:260px}.ex-media img{object-position:center 30%}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;margin:0 6px 8px 0;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+.chipbtn input{width:auto;margin:0;accent-color:var(--pink)}
+.chipbtn:has(input:checked){background:var(--pink);border-color:var(--pink);color:#fff}
+.suggest{display:inline-block;border:1px dashed var(--pink);background:var(--card2);color:var(--pink-dark);border-radius:999px;padding:7px 12px;margin:0 6px 8px 0;font-size:13px;font-weight:700;cursor:pointer}
+.locked-email{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:6px 0 12px;color:var(--muted);font-weight:700;word-break:break-all}
+.locked-email svg{width:20px;height:20px;flex:none}
+.danger-zone{border-color:#f2b8b8;background:#fffafa}
+.complete-banner{background:var(--card2);border:1px dashed var(--pink);border-radius:18px;padding:16px;margin:14px 0;line-height:1.55}
+.meta-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.prompt-slot{border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;background:#fff}
+.modal .box{text-align:left}.modal .box .center{text-align:center}
 </style>
 </head>
 <body>
@@ -304,6 +315,90 @@ const IC_PIN = LP_ICON('<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 1
 const IC_SHARE = LP_ICON('<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/>');
 const IC_DIAMOND = LP_ICON('<path d="M7 4h10l3.5 5L12 20 3.5 9z"/><path d="M3.5 9h17M12 20 8.5 9 12 4l3.5 5L12 20"/>');
 function verifiedPill(){ return `<span class="verified" title="Selfie verified">${IC_SHIELD} Selfie verified</span>`; }
+
+// ----- Hinge-style profile details: prompts, interests, lifestyle -----
+const INTEREST_OPTIONS = ['Music','Travel','Cooking','Movies','Books','Fitness','Cricket','Dance','Photography','Nature','Foodie','Art','Gaming','Yoga','Pets','Fashion','Technology','Spirituality'];
+const PROMPT_OPTIONS = [
+  {q:'A perfect Sunday is...', ideas:['Filter coffee, family and a long drive','Temple in the morning, biryani at noon','Sleep in, then explore somewhere new']},
+  {q:"I'm looking for...", ideas:['A serious relationship','Someone kind and honest','My best friend first, then love']},
+  {q:'Two truths and a lie...', ideas:['I can cook, I love rain, I hate coffee','I sing well, I travel solo, I never cry']},
+  {q:'My simple pleasure...', ideas:['Evening tea and old songs','Rain on the window','Fresh flowers at home']},
+  {q:'Together we could...', ideas:['Explore every beach in Tamil Nadu','Cook Sunday lunch together','Watch the sunrise with coffee']},
+  {q:'The way to my heart is...', ideas:['Kindness and good food','Making me laugh','Remembering small things']},
+  {q:'A life goal of mine...', ideas:['Build a happy family','Travel the world','Start my own business']},
+  {q:'I geek out on...', ideas:['Old Tamil songs','Cricket stats','New recipes']}
+];
+const LOOKING_FOR_OPTIONS = [['serious','Serious relationship'],['marriage','Marriage'],['casual','Casual dating'],['friendship','Friendship first']];
+const lookingForLabel = v => (LOOKING_FOR_OPTIONS.find(x=>x[0]===v)||[])[1] || '';
+function interestChipsHtml(selected){
+  const sel = (selected||[]).map(x=>String(x).toLowerCase());
+  const extra = (selected||[]).filter(x=>!INTEREST_OPTIONS.some(o=>o.toLowerCase()===String(x).toLowerCase()));
+  return `<div>${INTEREST_OPTIONS.concat(extra).map(i=>
+    `<label class="chipbtn"><input type="checkbox" name="interestChip" value="${esc(i)}" ${sel.includes(i.toLowerCase())?'checked':''}>${esc(i)}</label>`).join('')}</div>`;
+}
+function promptSlotHtml(i, existing){
+  const cur = existing || {};
+  return `<div class="prompt-slot"><label>Prompt ${i+1} — pick a question, tap an idea or type your own</label>
+    <select name="promptQ${i}" onchange="promptIdeas(${i},this.value)">
+      <option value="">No prompt</option>
+      ${PROMPT_OPTIONS.map(o=>`<option value="${esc(o.q)}" ${cur.question===o.q?'selected':''}>${esc(o.q)}</option>`).join('')}
+    </select>
+    <div id="promptIdeas${i}">${promptIdeasHtml(i, cur.question)}</div>
+    <input name="promptA${i}" id="promptA${i}" maxlength="160" placeholder="Your answer (type your own)" value="${esc(cur.answer||'')}"></div>`;
+}
+function promptIdeasHtml(i, q){
+  const o = PROMPT_OPTIONS.find(x=>x.q===q);
+  if (!o) return '';
+  return o.ideas.map(a=>`<button type="button" class="suggest" onclick="document.getElementById('promptA${i}').value=this.textContent">${esc(a)}</button>`).join('');
+}
+window.promptIdeas = function(i,q){ const el=document.getElementById('promptIdeas'+i); if(el) el.innerHTML=promptIdeasHtml(i,q); };
+function lifestyleFieldsHtml(l){
+  l = l || {};
+  const sel = (name, opts, val) => `<select name="${name}"><option value="">Prefer not to say</option>${opts.map(([v,t])=>`<option value="${v}" ${val===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  return `<div class="grid2" style="gap:0 12px">
+    <div><label>Food</label>${sel('food',[['veg','Vegetarian'],['non-veg','Non-vegetarian'],['eggetarian','Eggetarian']],l.food)}</div>
+    <div><label>Smoking</label>${sel('smoking',[['no','No'],['occasionally','Occasionally'],['yes','Yes']],l.smoking)}</div>
+    <div><label>Drinking</label>${sel('drinking',[['no','No'],['occasionally','Occasionally'],['yes','Yes']],l.drinking)}</div>
+    <div><label>Languages (comma separated)</label><input name="languages" placeholder="Tamil, English" value="${esc((l.languages||[]).join(', '))}"></div>
+    <div><label>Education (optional)</label><input name="education" maxlength="60" placeholder="e.g. B.E." value="${esc(l.education||'')}"></div>
+    <div><label>Work (optional)</label><input name="work" maxlength="60" placeholder="e.g. Teacher" value="${esc(l.work||'')}"></div>
+  </div>`;
+}
+function lookingForFieldHtml(val){
+  return `<label>I'm looking for</label><select name="lookingFor"><option value="">Choose one</option>
+    ${LOOKING_FOR_OPTIONS.map(([v,t])=>`<option value="${v}" ${val===v?'selected':''}>${t}</option>`).join('')}</select>`;
+}
+function collectExtras(f, promptCount){
+  const interests = f.getAll('interestChip').map(String);
+  const custom = String(f.get('customInterest')||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const prompts = [];
+  for (let i=0;i<promptCount;i++){
+    const q=f.get('promptQ'+i), a=String(f.get('promptA'+i)||'').trim();
+    if (q && a) prompts.push({question:q, answer:a});
+  }
+  return {
+    interests: interests.concat(custom).slice(0,12), prompts,
+    lookingFor: f.get('lookingFor') || '',
+    lifestyle: { food:f.get('food')||'', smoking:f.get('smoking')||'', drinking:f.get('drinking')||'',
+      languages:String(f.get('languages')||'').split(',').map(x=>x.trim()).filter(Boolean),
+      education:f.get('education')||'', work:f.get('work')||'' }
+  };
+}
+function profileDetailsHtml(u){
+  const l = u.lifestyle || {};
+  const meta = [];
+  if (u.lookingFor) meta.push('Looking for: ' + lookingForLabel(u.lookingFor));
+  if (l.food) meta.push(l.food==='veg'?'Vegetarian':l.food==='non-veg'?'Non-vegetarian':'Eggetarian');
+  if (l.smoking) meta.push('Smoking: ' + l.smoking);
+  if (l.drinking) meta.push('Drinking: ' + l.drinking);
+  if (l.languages && l.languages.length) meta.push(l.languages.join(' · '));
+  if (l.education) meta.push(l.education);
+  if (l.work) meta.push(l.work);
+  return `${u.bio ? `<div class="prompt-box"><div class="pq">About me</div><div class="pa">${esc(u.bio)}</div></div>` : ''}
+    ${(u.prompts||[]).map(pr=>`<div class="prompt-box"><div class="pq">${esc(pr.question)}</div><div class="pa">${esc(pr.answer)}</div></div>`).join('')}
+    ${meta.length ? `<div class="meta-chips">${meta.map(m=>`<span class="chip">${esc(m)}</span>`).join('')}</div>` : ''}
+    ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}`;
+}
 
 function renderLanding() {
   clearInterval(chatTimer);
@@ -566,7 +661,14 @@ function renderAuth(error, ok) {
       <div><label>Looking for</label><select name="seeking"><option value="man">Man</option><option value="woman">Woman</option><option value="everyone">Everyone</option></select></div>
     </div>
     <label>About you</label><textarea name="bio" rows="2" maxlength="300" placeholder="A line or two about you"></textarea>
-    <label>Interests (comma separated)</label><input name="interests" placeholder="Music, Travel, Cooking">
+    ${lookingForFieldHtml('')}
+    <label>Your interests — tap to choose</label>${interestChipsHtml([])}
+    <label>Add your own interest (optional)</label><input name="customInterest" placeholder="e.g. Carnatic music">
+    <h2 style="margin-top:20px">Discover about me</h2>
+    <p class="sub">Answer one easy prompt — tap an idea or type your own. You can add more later in Profile.</p>
+    ${promptSlotHtml(0, null)}
+    <h2 style="margin-top:20px">Lifestyle (optional)</h2>
+    ${lifestyleFieldsHtml(null)}
     <label class="check"><input type="checkbox" name="confirm18" required><span>I confirm I am 18 years or older.</span></label>
     <label class="check"><input type="checkbox" name="acceptTerms" required><span>I accept the <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>, and consent to verification of my photos.</span></label>
     <button class="btn" type="submit">Create account</button>
@@ -610,7 +712,7 @@ function renderAuth(error, ok) {
           name: f.get('name'), email: f.get('email'), password: f.get('password'),
           age: Number(f.get('age')), city: f.get('city'), gender: f.get('gender'),
           seeking: f.get('seeking'), bio: f.get('bio'),
-          interests: String(f.get('interests')||'').split(',').map(s=>s.trim()).filter(Boolean),
+          ...collectExtras(f, 1),
           confirm18: !!f.get('confirm18'), acceptTerms: !!f.get('acceptTerms')
         }});
       } else {
@@ -738,8 +840,7 @@ function drawCard(error) {
       <div class="info">
         <h2>${esc(u.name)}, ${u.age} ${verifiedPill()}</h2>
         <div class="profile-meta"><span class="ic-inline">${IC_PIN}</span> ${esc(u.city || 'Nearby')}${u.premium ? ' · Premium member' : ''}${u.photoHidden ? ' · Photo hidden' : ''}</div>
-        ${u.bio ? `<div class="prompt-box"><div class="pq">About me</div><div class="pa">${esc(u.bio)}</div></div>` : `<div class="prompt-box"><div class="pq">Looking for</div><div class="pa">Real love, verified and honest.</div></div>`}
-        ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
+        ${profileDetailsHtml(u) || `<div class="prompt-box"><div class="pq">Looking for</div><div class="pa">Real love, verified and honest.</div></div>`}
         <p class="hint" style="margin-top:14px"><a href="#" onclick="reportUser('${u.id}');return false">Report</a> · <a href="#" onclick="blockUser('${u.id}');return false">Block</a></p>
       </div>
     </div></div>
@@ -951,8 +1052,7 @@ window.viewLikedProfile = function(i){
   overlay.innerHTML = `<div class="modal"><div class="box" style="text-align:left;max-height:88dvh;overflow-y:auto">
     <div style="text-align:center">${avatarHtml(u)}<h1 style="margin:10px 0 4px">${esc(u.name)}, ${u.age}</h1>${verifiedPill()}
     <p class="sub">${esc(u.city||'Nearby')}${u.photoHidden ? ' · Photo hidden until you match' : ''}</p></div>
-    ${u.bio ? `<div class="prompt-box"><div class="pq">About me</div><div class="pa">${esc(u.bio)}</div></div>` : ''}
-    ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
+    ${profileDetailsHtml(u)}
     <button class="btn" onclick="shareLikedProfile(${i})">Share profile</button>
     <button class="btn ghost" onclick="overlay.innerHTML=''">Close</button>
   </div></div>`;
@@ -1032,15 +1132,18 @@ function planCard() {
 }
 
 function renderProfile(msg) {
+  const prompts = me.prompts || [];
   app.innerHTML = `${topbar()}<h1>Profile</h1>
   ${msg ? `<div class="okmsg">${esc(msg)}</div>` : ''}
   <div class="card" style="text-align:center">
     ${me.photo ? `<img src="${me.photo}" alt="" style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink)">` : ''}
     <h2>${esc(me.name)}, ${me.age} ${verifiedPill()}</h2>
-    <p class="sub">${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified${me.hidePhoto ? '<br>Your photo is hidden from non-matches' : ''}</p>
-    ${me.bio ? `<p class="sub">${esc(me.bio)}</p>` : ''}
-    ${me.interests && me.interests.length ? `<div class="chips" style="justify-content:center">${me.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
+    <p class="sub">${esc(me.city||'—')}<br>Selfie verified${me.hidePhoto ? '<br>Your photo is hidden from non-matches' : ''}</p>
+    <div style="text-align:left">${profileDetailsHtml(me)}</div>
   </div>
+  ${me.profileComplete ? '' : `<div class="complete-banner"><strong>Complete your profile</strong><br>
+    <span class="sub">Add your interests, what you're looking for, and answer a prompt like “A perfect Sunday is...” — profiles with prompts get more likes.</span>
+    <button class="btn small" onclick="document.getElementById('editProfileCard').scrollIntoView({behavior:'smooth'})">Complete profile</button></div>`}
   ${me.gender === 'woman' ? `<div class="card"><h2>Photo privacy</h2>
     <label class="check" style="font-size:16px;color:var(--text)">
       <input type="checkbox" id="hidePhotoToggle" ${me.hidePhoto ? 'checked' : ''} onchange="toggleHidePhoto(this)">
@@ -1049,32 +1152,59 @@ function renderProfile(msg) {
     <p class="sub">Only people you match with can see your photo. Everyone else sees a hidden placeholder instead of your photo. You can turn this on or off anytime.</p>
   </div>` : ''}
   ${planCard()}
-  <div class="card"><h2>Edit profile</h2>
+  <div class="card" id="editProfileCard"><h2>Edit profile</h2>
     <form id="profileForm">
-      <label>City</label><input name="city" value="${esc(me.city||'')}">
-      <label>About you</label><textarea name="bio" rows="2" maxlength="300">${esc(me.bio||'')}</textarea>
-      <label>Interests (comma separated)</label><input name="interests" value="${esc((me.interests||[]).join(', '))}">
-      <label>Looking for</label><select name="seeking">
+      <label>Your name</label><input name="name" required maxlength="60" value="${esc(me.name||'')}">
+      <label>Email (locked)</label>
+      <div class="locked-email">${IC_LOCK}<span>${esc(me.email)}</span></div>
+      <p class="hint">Your email is locked and cannot be changed — it is your login and verification identity.</p>
+      <div class="grid2" style="gap:0 12px">
+        <div><label>Age</label><input name="age" type="number" min="18" max="99" required value="${me.age}"></div>
+        <div><label>City</label><input name="city" value="${esc(me.city||'')}"></div>
+      </div>
+      <label>About you</label><textarea name="bio" rows="2" maxlength="300" placeholder="Write about yourself">${esc(me.bio||'')}</textarea>
+      <label>Looking for (who)</label><select name="seeking">
         <option value="man" ${me.seeking==='man'?'selected':''}>Man</option>
         <option value="woman" ${me.seeking==='woman'?'selected':''}>Woman</option>
         <option value="everyone" ${me.seeking==='everyone'?'selected':''}>Everyone</option>
       </select>
-      <button class="btn" type="submit">Save</button>
+      ${lookingForFieldHtml(me.lookingFor||'')}
+      <label>Your interests — tap to choose</label>${interestChipsHtml(me.interests||[])}
+      <label>Add your own interest (optional)</label><input name="customInterest" placeholder="e.g. Carnatic music">
+      <h2 style="margin-top:20px">Discover about me</h2>
+      <p class="sub">Pick a question, tap an easy idea, or type your own answer. People swipe based on these.</p>
+      ${promptSlotHtml(0, prompts[0])}${promptSlotHtml(1, prompts[1])}${promptSlotHtml(2, prompts[2])}
+      <h2 style="margin-top:20px">Lifestyle</h2>
+      ${lifestyleFieldsHtml(me.lifestyle)}
+      <button class="btn" type="submit">Save profile</button>
     </form>
     <p class="hint">Changing your profile photo needs re-verification (same face + new pose selfie).</p>
     <button class="btn ghost" onclick="retake()">Change photo &amp; re-verify</button>
   </div>
-  <div class="card"><h2>Change password</h2>
+  <div class="card"><h2>Account security</h2>
+    <h3>Change password</h3>
     <form id="changePasswordForm">
       <label>Current password</label><input name="currentPassword" type="password" required autocomplete="current-password">
       <label>New password (8+ characters)</label><input name="newPassword" type="password" required minlength="8" autocomplete="new-password">
       <button class="btn" type="submit">Change password</button>
     </form>
+    <h3 style="margin-top:22px">Forgot / reset password</h3>
+    <p class="sub">Forgot your password? Request a reset code, then our team gives you a 6-digit code (valid 30 minutes) after checking you wrote from your registered email.</p>
+    <button class="btn ghost" onclick="showResetHelp()">Reset password</button>
   </div>
   <div class="card"><h2>Legal, privacy &amp; safety</h2>
     <p class="sub"><a href="/terms">Terms of Service</a><br><a href="/privacy">Privacy Policy</a><br>
     <a href="/refund">Refund &amp; Cancellation</a><br><a href="/grievance">Grievance Officer</a><br>
-    Data deletion: write to support@kujilimasthu.com</p>
+    Support: support@kujilimasthu.com</p>
+  </div>
+  <div class="card danger-zone"><h2>Delete account</h2>
+    ${me.deletionRequest ? `<div class="err"><strong>Delete request pending.</strong><br>
+      Requested ${esc(String(me.deletionRequest.requestedAt||'').slice(0,10))}. Our team will review it in Admin and accept or decline it. If accepted, your profile, matches and chats are deleted.</div>
+      <a class="btn ghost" href="mailto:support@kujilimasthu.com?subject=${encodeURIComponent('Delete my Kujilimasthu account')}&body=${encodeURIComponent('Hello Kujilimasthu team,\n\nPlease delete my account.\nName: '+me.name+'\nRegistered email: '+me.email)}">Email support about deletion</a>
+      <button class="btn ghost" onclick="cancelDeleteRequest()">Cancel delete request</button>`
+    : `${me.deletionDeclinedAt ? `<p class="sub">Your earlier delete request was declined by our team, so your account is still active. You can request again below.</p>` : ''}
+      <p class="sub">Request to delete your account. Our team reviews every request and can accept or decline it.</p>
+      <button class="btn danger" onclick="showDeleteConfirm()">Delete my account</button>`}
   </div>
   <button class="btn ghost" onclick="logout()">Log out</button>
   ${footer()}${bottomNav()}`;
@@ -1083,11 +1213,13 @@ function renderProfile(msg) {
     const f = new FormData(e.target);
     try {
       const d = await api('/api/profile', {body:{
+        name: f.get('name'), age: Number(f.get('age')),
         city: f.get('city'), bio: f.get('bio'), seeking: f.get('seeking'),
-        interests: String(f.get('interests')||'').split(',').map(s=>s.trim()).filter(Boolean)
+        ...collectExtras(f, 3)
       }});
       me = d.user;
       renderProfile('Profile saved.');
+      window.scrollTo(0,0);
     } catch(err){ alert(err.message); }
   });
   document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
@@ -1096,9 +1228,61 @@ function renderProfile(msg) {
     try {
       const d = await api('/api/password/change', {body:{currentPassword: f.get('currentPassword'), newPassword: f.get('newPassword')}});
       renderProfile(d.message);
+      window.scrollTo(0,0);
     } catch(err){ alert(err.message); }
   });
 }
+window.showResetHelp = function(){
+  overlay.innerHTML = `<div class="modal"><div class="box">
+    <h1 style="margin-top:0">Reset password</h1>
+    <p class="sub">1. Tap <strong>Request reset code</strong> below.<br>
+    2. Email <strong>support@kujilimasthu.com</strong> from your registered email (${esc(me.email)}).<br>
+    3. Our team gives you a 6-digit code, valid 30 minutes.<br>
+    4. Log out and tap <strong>Forgot password? → I have a reset code</strong> to set a new password.</p>
+    <div id="resetHelpMsg"></div>
+    <button class="btn" onclick="requestResetCode()">Request reset code</button>
+    <a class="btn ghost" href="mailto:support@kujilimasthu.com?subject=${encodeURIComponent('Password reset code request')}&body=${encodeURIComponent('Hello, I requested a password reset for '+me.email+'. Please give me my 6-digit reset code.')}">Email support</a>
+    <button class="btn ghost" onclick="overlay.innerHTML='';logout().then(()=>setTab('reset'))">I have a code — log out &amp; reset</button>
+    <button class="btn ghost" onclick="overlay.innerHTML=''">Close</button>
+  </div></div>`;
+};
+window.requestResetCode = async function(){
+  try {
+    const d = await api('/api/password/forgot', {body:{email: me.email}});
+    document.getElementById('resetHelpMsg').innerHTML = `<div class="okmsg">${esc(d.message)}</div>`;
+  } catch(e){ alert(e.message); }
+};
+window.showDeleteConfirm = function(){
+  overlay.innerHTML = `<div class="modal"><div class="box">
+    <h1 style="margin-top:0">Delete your account?</h1>
+    <p class="sub">Do you really want to delete your Kujilimasthu profile?<br><br>
+    If our team accepts, your profile, photo, matches and chats will be permanently deleted. This cannot be undone.<br><br>
+    Your request goes to our team first — they can accept or decline it. You can cancel the request anytime before it is accepted.</p>
+    <button class="btn danger" onclick="confirmDeleteRequest()">Yes, request deletion</button>
+    <button class="btn ghost" onclick="overlay.innerHTML=''">No, keep my account</button>
+  </div></div>`;
+};
+window.confirmDeleteRequest = async function(){
+  try {
+    const d = await api('/api/account/delete-request', {body:{confirm:true}});
+    me.deletionRequest = d.deletionRequest;
+    overlay.innerHTML = `<div class="modal"><div class="box">
+      <h1 style="margin-top:0">Delete request sent</h1>
+      <p class="sub">${esc(d.message)}</p>
+      <a class="btn" href="${d.mailto}">Email support@kujilimasthu.com</a>
+      <button class="btn ghost" onclick="overlay.innerHTML='';renderProfile('Delete request pending. Our team will review it.')">Done</button>
+    </div></div>`;
+  } catch(e){ alert(e.message); }
+};
+window.cancelDeleteRequest = async function(){
+  if (!confirm('Cancel your delete request? Your account will stay active.')) return;
+  try {
+    const d = await api('/api/account/delete-request/cancel', {body:{}});
+    me.deletionRequest = null;
+    renderProfile(d.message);
+    window.scrollTo(0,0);
+  } catch(e){ alert(e.message); }
+};
 
 window.toggleHidePhoto = async function(el){
   const on = el.checked;
@@ -1144,11 +1328,12 @@ function renderAdmin(error) {
   app.innerHTML = `${topbar()}<h1>Admin</h1><div class="empty">Loading queue…</div>`;
   (async () => {
     try {
-      const [q, u, r, pr] = await Promise.all([
+      const [q, u, r, pr, del] = await Promise.all([
         api('/api/admin/queue', {admin:true}),
         api('/api/admin/users', {admin:true}),
         api('/api/admin/reports', {admin:true}),
-        api('/api/admin/password-resets', {admin:true})
+        api('/api/admin/password-resets', {admin:true}),
+        api('/api/admin/deletion-requests', {admin:true}).catch(()=>({requests:[]}))
       ]);
       app.innerHTML = `${topbar()}<h1>Admin</h1>
       <h2>Verification queue (${q.queue.length})</h2>
@@ -1170,6 +1355,13 @@ function renderAdmin(error) {
         `<p class="sub">🔑 <strong>${esc(x.name)}</strong> · ${esc(x.email)}<br><span class="hint">Requested ${esc(x.createdAt)}${x.hasCode ? ' · code generated, expires ' + esc(x.expiresAt||'') : ' · no code yet'}</span><br>
         <button class="btn small" onclick="adminResetCode('${x.userId}')">Generate reset code</button></p>`).join('')
         : '<p class="sub">No password reset requests.</p>'}</div>
+      <h2>Deletion requests (${del.requests.length})</h2>
+      <div class="card">${del.requests.length ? del.requests.map(x =>
+        `<p class="sub">${x.photo ? `<img src="${x.photo}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;vertical-align:middle"> ` : ''}<strong>${esc(x.name)}</strong>, ${x.age||''} · ${esc(x.gender)} · ${esc(x.city||'—')}<br>
+        <span class="hint">${esc(x.email)} · ${esc(x.verifyStatus)} · requested ${esc(x.requestedAt)}</span><br>
+        <button class="btn small danger" onclick="adminDeletion('${x.id}','accept','${esc(x.name)}')">Accept — delete account</button>
+        <button class="btn small ghost" onclick="adminDeletion('${x.id}','decline','${esc(x.name)}')">Decline — keep account</button></p>`).join('')
+        : '<p class="sub">No deletion requests.</p>'}</div>
       <h2>Members (${u.users.length})</h2>
       <div class="card" style="overflow-x:auto"><table>
         <tr><th>Name</th><th>Status</th><th>Premium</th><th>Actions</th></tr>
@@ -1215,6 +1407,14 @@ window.adminResetCode = async function(uid){
     alert('Reset code for ' + d.name + ' (' + d.email + '):\n\n' + d.code + '\n\nValid 30 minutes, one-time use. Tell this code only to the member after checking they wrote from their registered email.');
     renderAdmin();
   } catch(e){ alert(e.message); }
+};
+window.adminDeletion = async function(requestId, decision, name){
+  const msg = decision === 'accept'
+    ? 'Accept deletion for ' + name + '? This permanently deletes their account, matches and chats.'
+    : 'Decline deletion for ' + name + '? Their account stays active.';
+  if (!confirm(msg)) return;
+  try { await api('/api/admin/deletion-request', {admin:true, body:{requestId, decision}}); renderAdmin(); }
+  catch(e){ alert(e.message); }
 };
 window.adminRemove = async function(uid, name){
   if (!confirm('Remove ' + name + ' permanently? This deletes their account, matches and chats.')) return;
