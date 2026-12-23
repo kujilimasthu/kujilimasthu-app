@@ -163,4 +163,4 @@ npm test   # full smoke test: register → verify gate → admin approve → mat
   business is registered.
 
 
-Design: premium white-and-pink minimal theme (white base, soft pink tints, one rose accent). Landing includes clearly-labelled example profile cards (illustrative only, not members).
+Design: premium white-and-pink minimal theme (white base, soft pink tints, one rose accent), Hinge-like clean cards, standard Infinity Hearts logo and inline SVG line icons (no emoji nav/actions). Profile shows current plan (Free / Premium active / Premium FREE for women) with Upgrade to Premium opening the UPI ID + QR modal. Likes tab shows count + matches; free members see a blurred preview with View full details / See more profiles leading to the same upgrade modal, premium/women see full liked profiles with View profile and Share profile (public-safe text only). Landing includes clearly-labelled example profile cards with realistic hero-photo crops (illustrative only, not members).
