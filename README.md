@@ -12,7 +12,7 @@ so anyone can open kujilimasthu.com and join — no Muse account needed.
   add-to-home-screen on iPhone/Android), Infinity Hearts logo everywhere
 - **Landing page first**: logged-out visitors see a landing page (hero photo
   `public/hero.webp`, how-it-works, a clear Free vs Premium ₹49 one-time vs
-  Girls Premium FREE comparison table, why-best points, women photo-hide,
+  Women Premium FREE comparison table, why-best points, women photo-hide,
   safety, FAQ) — registration/login forms appear only after tapping
   Register Now / Login, with a back-to-home link. Logged-in members go
   straight into the app.
@@ -36,10 +36,10 @@ so anyone can open kujilimasthu.com and join — no Muse account needed.
 - **Premium = one-time ₹49, everything unlocked** (like/super-like, see who
   liked you — free members see the count only — chat with matches, unlimited
   swipes). No monthly/auto-renew charge, no separate per-feature charges.
-  **Girls get Premium FREE automatically** once verification is approved
+  **Women get Premium FREE automatically** once verification is approved
   (`effectivePremium()` in `server.js`: paid/admin flag OR approved woman;
   `/api/me` exposes `premium` = effective, plus `premiumFree`/`premiumPaid`;
-  Admin members list shows “⭐ Free (girls) / auto-active”). No daily swipe cap.
+  Admin members list shows “⭐ Free (women) / auto-active”). No daily swipe cap.
 - Premium request in-app; **admin activates manually** after payment (men).
   Payment is by UPI: the Premium card shows a QR code (`public/upi-qr.svg`,
   pre-generated, no external service), UPI ID `chinnuajesh@axl`, a
@@ -161,3 +161,6 @@ npm test   # full smoke test: register → verify gate → admin approve → mat
 - Legal pages are solid starter templates, not a lawyer's review; add the
   registered business name/address and named Grievance Officer once the
   business is registered.
+
+
+Design: premium white-and-pink minimal theme (white base, soft pink tints, one rose accent). Landing includes clearly-labelled example profile cards (illustrative only, not members).

@@ -157,7 +157,7 @@ function photoHiddenFor(u, viewerId) {
 // Premium model (Rajesh, 2026-12-23): ONE-TIME ₹49 unlocks everything
 // (like/super-like, see who liked you, chat with matches, unlimited swipes)
 // with no separate per-feature charges and no monthly/auto-renew charge.
-// Free members can only view profiles and pass. Girls get Premium FREE:
+// Free members can only view profiles and pass. Women get Premium FREE:
 // an approved woman is effectively Premium automatically, with no payment
 // and no manual activation step. The stored `premium` boolean is the paid /
 // admin-granted flag; effectivePremium() is what gating must use everywhere.
@@ -167,7 +167,7 @@ function premiumFreeForGirls(u) {
 function effectivePremium(u) {
   return !!u.premium || premiumFreeForGirls(u);
 }
-const PREMIUM_REQUIRED_MSG = 'Premium required. One-time ₹49 unlocks everything: like, see who liked you and chat. No monthly charge, no separate charges. Girls get Premium FREE.';
+const PREMIUM_REQUIRED_MSG = 'Premium required. One-time ₹49 unlocks everything: like, see who liked you and chat. No monthly charge, no separate charges. Women get Premium FREE.';
 function requirePremium(res, user) {
   if (effectivePremium(user)) return true;
   sendJson(res, 403, { error: PREMIUM_REQUIRED_MSG, premiumRequired: true });
@@ -340,12 +340,12 @@ function legalPage(key) {
   const tabs = Object.keys(LEGAL).map((k) =>
     `<a href="/${k}"${k === key ? ' class="on"' : ''}>${LEGAL[k][0]}</a>`).join('');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>${title} - Kujilimasthu</title>
-<style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#160a24;color:#f5eefc;line-height:1.6}
-main{max-width:720px;margin:0 auto;padding:24px 20px 60px}h1{font-size:28px}h2{font-size:19px;margin-top:26px;color:#ff8fb8}
-a{color:#ff8fb8}nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav a{padding:8px 14px;border:1px solid #4a2a6b;border-radius:999px;text-decoration:none;color:#f5eefc;font-size:14px}
-nav a.on{background:#e91e7f;border-color:#e91e7f;color:#fff}.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px;border-radius:12px}</style></head>
+<style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#fff7f9;color:#2b1220;line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:24px 20px 60px}h1{font-size:28px}h2{font-size:19px;margin-top:26px;color:#ad1457}
+a{color:#ad1457}nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav a{padding:8px 14px;border:1px solid #f3d3de;border-radius:999px;text-decoration:none;color:#2b1220;font-size:14px;background:#fff}
+nav a.on{background:#d81b60;border-color:#d81b60;color:#fff}.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px;border-radius:12px}</style></head>
 <body><main><div class="brand"><img src="/logo.webp" alt="Kujilimasthu logo"><div><strong>kujilimasthu</strong><br><small>No Fake, Only Real Love</small></div></div>
 <nav>${tabs}</nav><h1>${title}</h1>${body}
 <p style="margin-top:40px"><a href="/">← Back to Kujilimasthu</a></p></main></body></html>`;
@@ -630,14 +630,14 @@ async function handleApi(req, res, url) {
         id: UPI_ID, amount: 49, payLink: UPI_PAY_LINK, qr: '/upi-qr.svg',
         supportEmail: SUPPORT_EMAIL
       },
-      note: `Premium is one-time ₹49 (no monthly or auto-renew charge, no separate charges for photo, requests or chat; girls get Premium FREE). Pay ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL}, then request Premium. Our team will verify and activate it.`
+      note: `Premium is one-time ₹49 (no monthly or auto-renew charge, no separate charges for photo, requests or chat; women get Premium FREE). Pay ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL}, then request Premium. Our team will verify and activate it.`
     });
   }
   if (p === '/api/premium/request' && method === 'POST') {
     if (!user) return sendJson(res, 401, { error: 'Please log in.' });
     if (effectivePremium(user)) {
       return sendJson(res, 200, { ok: true, alreadyPremium: true, message: premiumFreeForGirls(user) && !user.premium
-        ? 'Premium FREE for girls is already active on your account. No payment needed.'
+        ? 'Premium FREE for women is already active on your account. No payment needed.'
         : 'Premium is already active on your account. One-time ₹49 — no monthly charge.' });
     }
     user.premiumRequest = true;
