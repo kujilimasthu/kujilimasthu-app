@@ -405,6 +405,118 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       home.text.includes('Hide my photo') && home.text.includes('Only people you match with can see your photo') &&
       home.text.includes('Photo hidden'));
 
+    console.log('== edit profile / locked email / prompts ==');
+    const editGopi = await req('POST', '/api/profile', {
+      name: 'Gopi Kumar', age: 30, city: 'Coimbatore', bio: 'Simple, kind, family first.',
+      interests: ['Music', 'Travel', 'Music', 'Custom Hobby'],
+      prompts: [
+        { question: 'A perfect Sunday is...', answer: 'Filter coffee and a long drive' },
+        { question: "I'm looking for...", answer: 'Someone kind and honest' },
+        { question: 'bad question no mark', answer: 'dropped' }
+      ],
+      lookingFor: 'serious',
+      lifestyle: { food: 'veg', smoking: 'no', drinking: 'occasionally', languages: ['Tamil', 'English'], education: 'B.E.', work: 'Engineer' }
+    }, gopi.json.token);
+    check('edit profile saves name/age/city/bio/interests/prompts/lookingFor/lifestyle',
+      editGopi.status === 200 && editGopi.json.user.name === 'Gopi Kumar' && editGopi.json.user.age === 30 &&
+      editGopi.json.user.city === 'Coimbatore' && editGopi.json.user.interests.length === 3 &&
+      editGopi.json.user.prompts.length === 2 && editGopi.json.user.prompts[0].answer.includes('Filter coffee') &&
+      editGopi.json.user.lookingFor === 'serious' && editGopi.json.user.lifestyle.food === 'veg' &&
+      editGopi.json.user.lifestyle.languages.join(',') === 'Tamil,English' &&
+      editGopi.json.user.profileComplete === true, editGopi.text.slice(0, 300));
+    const emailChange = await req('POST', '/api/profile', { email: 'newmail@test.in', city: 'Hacked' }, gopi.json.token);
+    check('email change rejected server-side (locked)', emailChange.status === 400 && /locked/i.test(emailChange.json.error), emailChange.text);
+    const meGopiAfter = await req('GET', '/api/me', null, gopi.json.token);
+    check('email + profile unchanged after locked-email attempt',
+      meGopiAfter.json.user.email === 'gopi@test.in' && meGopiAfter.json.user.city === 'Coimbatore');
+    const sameEmail = await req('POST', '/api/profile', { email: 'gopi@test.in', city: 'Coimbatore' }, gopi.json.token);
+    check('same email in profile save is allowed (no-op)', sameEmail.status === 200);
+    const badAge = await req('POST', '/api/profile', { age: 16 }, gopi.json.token);
+    check('edit age under 18 rejected', badAge.status === 400, badAge.text);
+    const deckDivya = await req('GET', '/api/deck', null, divya.json.token);
+    const gopiInDeck = deckDivya.json.deck.find((u) => u.id === gopi.json.user.id);
+    check('deck card carries prompts/lookingFor/lifestyle/interests, no email',
+      !!gopiInDeck && gopiInDeck.prompts.length === 2 && gopiInDeck.lookingFor === 'serious' &&
+      gopiInDeck.lifestyle.work === 'Engineer' && gopiInDeck.interests.includes('Custom Hobby') &&
+      !('email' in gopiInDeck), deckDivya.text.slice(0, 300));
+
+    console.log('== delete account request / admin accept-decline ==');
+    const meenaReg = await req('POST', '/api/register', {
+      name: 'Meena', email: 'meena@test.in', password: 'password123', age: 25, gender: 'woman', seeking: 'man',
+      city: 'Salem', bio: 'Cheerful', interests: ['Dance'], confirm18: true, acceptTerms: true,
+      prompts: [{ question: 'My simple pleasure...', answer: 'Evening tea and old songs' }],
+      lookingFor: 'marriage', lifestyle: { food: 'veg', languages: 'Tamil,English' }
+    });
+    check('register with prompts/lookingFor/lifestyle',
+      meenaReg.status === 201 && meenaReg.json.user.prompts.length === 1 &&
+      meenaReg.json.user.lookingFor === 'marriage' && meenaReg.json.user.lifestyle.languages.length === 2, meenaReg.text.slice(0, 250));
+    await req('POST', '/api/verification/start', {}, meenaReg.json.token);
+    await req('POST', '/api/verification/submit', { photo: TINY_JPEG + 'MEENA', selfie: TINY_JPEG + 'MEENA' }, meenaReg.json.token);
+    await req('POST', '/api/admin/verify', { userId: meenaReg.json.user.id, decision: 'approve' }, at);
+    const ravi = await mkApproved('Ravi', 'ravi@test.in', 'man', 'woman', 29, TINY_JPEG + 'RAVI');
+    await req('POST', '/api/admin/premium', { userId: ravi.json.user.id, premium: true }, at);
+    await req('POST', '/api/swipe', { toId: ravi.json.user.id, action: 'like' }, meenaReg.json.token);
+    const likesRavi = await req('GET', '/api/likes', null, ravi.json.token);
+    const meenaLiker = likesRavi.json.likes.find((u) => u.id === meenaReg.json.user.id);
+    check('likes detail data carries prompts/lookingFor',
+      !!meenaLiker && meenaLiker.prompts[0].question === 'My simple pleasure...' && meenaLiker.lookingFor === 'marriage');
+    await req('POST', '/api/swipe', { toId: meenaReg.json.user.id, action: 'like' }, ravi.json.token);
+    await req('POST', '/api/messages/' + ravi.json.user.id, { text: 'Vanakkam Ravi' }, meenaReg.json.token);
+    const delNoAuth = await req('POST', '/api/account/delete-request', { confirm: true });
+    check('delete request requires login', delNoAuth.status === 401);
+    const delNoConfirm = await req('POST', '/api/account/delete-request', {}, meenaReg.json.token);
+    check('delete request requires explicit confirmation', delNoConfirm.status === 400, delNoConfirm.text);
+    const delReq = await req('POST', '/api/account/delete-request', { confirm: true }, meenaReg.json.token);
+    check('delete request created + mailto draft to support',
+      delReq.status === 200 && delReq.json.deletionRequest.status === 'pending' &&
+      delReq.json.mailto.startsWith('mailto:support@kujilimasthu.com') &&
+      decodeURIComponent(delReq.json.mailto).includes('meena@test.in'), delReq.text.slice(0, 250));
+    const delDup = await req('POST', '/api/account/delete-request', { confirm: true }, meenaReg.json.token);
+    check('duplicate delete request is idempotent', delDup.json.deletionRequest.id === delReq.json.deletionRequest.id);
+    const meMeenaPending = await req('GET', '/api/me', null, meenaReg.json.token);
+    check('member sees pending deletion state', meMeenaPending.json.user.deletionRequest?.status === 'pending');
+    const delQueueNoAuth = await req('GET', '/api/admin/deletion-requests');
+    check('deletion queue requires admin', delQueueNoAuth.status === 401);
+    const delQueue = await req('GET', '/api/admin/deletion-requests', null, at);
+    check('admin deletion queue shows member info',
+      delQueue.json.requests.some((x) => x.id === delReq.json.deletionRequest.id && x.email === 'meena@test.in' && x.name === 'Meena'), delQueue.text.slice(0, 250));
+    const decline = await req('POST', '/api/admin/deletion-request', { requestId: delReq.json.deletionRequest.id, decision: 'decline' }, at);
+    check('admin declines deletion', decline.status === 200 && decline.json.decision === 'decline', decline.text);
+    const meMeenaDeclined = await req('GET', '/api/me', null, meenaReg.json.token);
+    check('declined: account stays, pending cleared, decline noted',
+      meMeenaDeclined.status === 200 && meMeenaDeclined.json.user.deletionRequest === null &&
+      !!meMeenaDeclined.json.user.deletionDeclinedAt);
+    const delReq2 = await req('POST', '/api/account/delete-request', { confirm: true }, meenaReg.json.token);
+    const delCancel = await req('POST', '/api/account/delete-request/cancel', {}, meenaReg.json.token);
+    const meMeenaCancelled = await req('GET', '/api/me', null, meenaReg.json.token);
+    check('member can cancel delete request',
+      delReq2.status === 200 && delCancel.status === 200 && meMeenaCancelled.json.user.deletionRequest === null);
+    const delReq3 = await req('POST', '/api/account/delete-request', { confirm: true }, meenaReg.json.token);
+    const accept = await req('POST', '/api/admin/deletion-request', { requestId: delReq3.json.deletionRequest.id, decision: 'accept' }, at);
+    check('admin accepts deletion', accept.status === 200 && accept.json.decision === 'accept', accept.text);
+    const meMeenaGone = await req('GET', '/api/me', null, meenaReg.json.token);
+    check('accepted: session revoked / account gone', meMeenaGone.status === 401);
+    const loginMeenaGone = await req('POST', '/api/login', { email: 'meena@test.in', password: 'password123' });
+    check('accepted: cannot log in again', loginMeenaGone.status === 401);
+    const adminUsersAfterDel = await req('GET', '/api/admin/users', null, at);
+    check('accepted: removed from admin members', !adminUsersAfterDel.json.users.some((u) => u.email === 'meena@test.in'));
+    const matchesRaviAfter = await req('GET', '/api/matches', null, ravi.json.token);
+    const chatRaviAfter = await req('GET', '/api/messages/' + meenaReg.json.user.id, null, ravi.json.token);
+    const likesRaviAfter = await req('GET', '/api/likes', null, ravi.json.token);
+    check('accepted: match/chat/likes removed for partner',
+      !matchesRaviAfter.json.matches.some((u) => u.id === meenaReg.json.user.id) &&
+      chatRaviAfter.status === 403 &&
+      !likesRaviAfter.json.likes.some((u) => u.id === meenaReg.json.user.id));
+    check('profile UI: edit, locked email, prompts, reset, delete confirm',
+      home.text.includes('Edit profile') && home.text.includes('Email (locked)') &&
+      home.text.includes('email is locked and cannot be changed') &&
+      home.text.includes('A perfect Sunday is...') && home.text.includes('Discover about me') &&
+      home.text.includes('Complete your profile') && home.text.includes('Forgot / reset password') &&
+      home.text.includes('Reset password') && home.text.includes('Delete my account') &&
+      home.text.includes('Do you really want to delete') && home.text.includes('Yes, request deletion') &&
+      home.text.includes('Cancel delete request') && home.text.includes('Deletion requests') &&
+      home.text.includes('Accept — delete account') && home.text.includes('Decline — keep account'));
+
     console.log('== old data compatibility (no hidePhoto field) ==');
     server.kill();
     await sleep(300);
@@ -451,6 +563,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       meOld.status === 200 && meOld.json.user.hidePhoto === false && meOld.json.user.photo === OLD_PHOTO, meOld.text.slice(0, 200));
     check('old approved woman gets Premium FREE effective (no migration)',
       meOld.json.user.premium === true && meOld.json.user.premiumFree === true && meOld.json.user.premiumPaid === false);
+    check('old account: prompts/lookingFor/lifestyle default empty, incomplete, no deletion request',
+      Array.isArray(meOld.json.user.prompts) && meOld.json.user.prompts.length === 0 &&
+      meOld.json.user.lookingFor === '' && meOld.json.user.lifestyle.food === '' &&
+      meOld.json.user.profileComplete === false && meOld.json.user.deletionRequest === null, meOld.text.slice(0, 300));
+    const oldEdit = await req('POST', '/api/profile', {
+      prompts: [{ question: 'Together we could...', answer: 'Watch the sunrise with coffee' }],
+      lookingFor: 'serious', interests: ['Nature'], bio: 'Peaceful person'
+    }, 'old-token-woman');
+    check('old member can add prompts without re-registering',
+      oldEdit.status === 200 && oldEdit.json.user.prompts.length === 1 && oldEdit.json.user.profileComplete === true, oldEdit.text.slice(0, 250));
+    const oldDel = await req('POST', '/api/account/delete-request', { confirm: true }, 'old-token-man');
+    const oldDelCancel = await req('POST', '/api/account/delete-request/cancel', {}, 'old-token-man');
+    check('old member delete request + cancel works (no deletionRequests field in old file)',
+      oldDel.status === 200 && oldDel.json.deletionRequest.status === 'pending' && oldDelCancel.status === 200, oldDel.text.slice(0, 200));
     const oldFreeLike = await req('POST', '/api/swipe', { toId: 'oldwoman0000000000000001', action: 'like' }, 'old-token-man');
     check('old free man like -> 403 premiumRequired',
       oldFreeLike.status === 403 && oldFreeLike.json.premiumRequired === true, oldFreeLike.text);
