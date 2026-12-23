@@ -10,24 +10,37 @@ so anyone can open kujilimasthu.com and join — no Muse account needed.
 
 - Universal English UI, mobile-first, PWA-style (manifest + service worker,
   add-to-home-screen on iPhone/Android), Infinity Hearts logo everywhere
+- **Landing page first**: logged-out visitors see a landing page (hero photo
+  `public/hero.webp`, how-it-works, a clear Free vs Premium ₹49 one-time vs
+  Girls Premium FREE comparison table, why-best points, women photo-hide,
+  safety, FAQ) — registration/login forms appear only after tapping
+  Register Now / Login, with a back-to-home link. Logged-in members go
+  straight into the app.
 - Account create / login (hashed passwords, 5-attempt lockout), change password in Profile, and forgot-password reset: member requests a reset, admin generates a one-time 6-digit code (30-minute expiry, hash-only storage) in `/admin` and tells the member after checking they wrote from their registered email (no email sending yet)
 - **Mandatory verification**: upload a real profile photo + a live selfie in a
   random pose → status *pending* → **admin manually approves/rejects** with a
-  reason the member sees. Only approved members can swipe, chat, or appear in
-  anyone's deck. Changing the profile photo requires re-verification. The same
+  reason the member sees. Only approved members can view profiles or appear
+  in anyone's deck; liking/chatting additionally need Premium (below). Changing the profile photo requires re-verification. The same
   photo cannot be reused on another account. Selfies are private (admin only,
   never on the profile or in the deck API).
 - Swipe deck (drag or Pass / ⭐ Super / ❤️ Like), mutual match celebration,
-  matches list, chat with matches only (5s polling)
+  matches list, chat with matches only (5s polling). **Free members can only
+  view profiles and pass** (server-enforced: like/super-like and chat return
+  403 `premiumRequired`); existing matches are kept but chat needs Premium.
 - **Hide my photo (women)**: a Profile toggle (default off, change anytime).
   When on, the server never sends her real photo to non-matches — deck and
   who-liked-you show a 🔒 hidden placeholder (`photo: null, photoHidden: true`
   in the API, so there is nothing to un-blur client-side). Matches, chat, the
   member herself, and Admin still see the real photo. Blocking/unmatching
   hides it again automatically. Old data files without the field read as off.
-- Who liked you — **Premium ₹49/month** (free members see the count only;
-  free plan also has a 50 swipes/day limit, Premium is unlimited)
-- Premium request in-app; **admin activates manually** after payment.
+- **Premium = one-time ₹49, everything unlocked** (like/super-like, see who
+  liked you — free members see the count only — chat with matches, unlimited
+  swipes). No monthly/auto-renew charge, no separate per-feature charges.
+  **Girls get Premium FREE automatically** once verification is approved
+  (`effectivePremium()` in `server.js`: paid/admin flag OR approved woman;
+  `/api/me` exposes `premium` = effective, plus `premiumFree`/`premiumPaid`;
+  Admin members list shows “⭐ Free (girls) / auto-active”). No daily swipe cap.
+- Premium request in-app; **admin activates manually** after payment (men).
   Payment is by UPI: the Premium card shows a QR code (`public/upi-qr.svg`,
   pre-generated, no external service), UPI ID `chinnuajesh@axl`, a
   `upi://pay?...&am=49` pay button, and instructions to email the payment
@@ -46,7 +59,7 @@ so anyone can open kujilimasthu.com and join — no Muse account needed.
 - Single Node.js app, **zero dependencies, no build step** (Node ≥ 18 built-ins:
   `http`, `crypto` scrypt password hashing, JSON file persistence)
 - `server.js` — API + legal pages + static serving
-- `public/index.html` — whole frontend (inline CSS/JS), `public/logo.webp`,
+- `public/index.html` — whole frontend (inline CSS/JS), `public/logo.webp`, `public/hero.webp`,
   `public/manifest.webmanifest`, `public/sw.js`
 - `render.yaml` — Render Blueprint (free plan, health check `/health`)
 - Persistence: one JSON file (`DATA_FILE`, default `./data.json`), photos stored
@@ -128,10 +141,12 @@ npm test   # full smoke test: register → verify gate → admin approve → mat
 - **Approving members**: open `kujilimasthu.com/admin`, log in, check each
   photo vs pose selfie (same face? correct pose? real single-person photo?),
   Approve or Reject with a reason.
-- **Premium ₹49**: member pays by UPI (QR / pay button in the Premium card,
-  UPI ID `chinnuajesh@axl`), emails the payment screenshot to
+- **Premium one-time ₹49 (men)**: member pays by UPI (QR / pay button in the
+  Premium card, UPI ID `chinnuajesh@axl`), emails the payment screenshot to
   support@kujilimasthu.com, and taps *I have paid — request Premium* → check
-  the ₹49 credit in your UPI app → Admin → Members → *Give premium*. Once a
+  the ₹49 credit in your UPI app → Admin → Members → *Give premium*. It is
+  one-time: never charge again, no auto-renewal. **Women need no action** —
+  Premium FREE switches on automatically at verification approval. Once a
   gateway that supports dating is approved, wire checkout + webhook for
   automatic activation.
 - **Safety**: Reports appear in Admin; use *Remove* for fake/abusive accounts.
@@ -141,8 +156,7 @@ npm test   # full smoke test: register → verify gate → admin approve → mat
 - Ephemeral disk + sleep on Render free (see above) — biggest one.
 - No email sending yet: password reset codes are generated by admin in `/admin` (Password reset requests) and shared manually after verifying the member's registered email. Add an
   email provider + reset flow before scale.
-- Chat is polling-based (5s), no push notifications, no voice verification yet
-  (Premium copy mentions voice-verified filter as a future feature).
+- Chat is polling-based (5s), no push notifications, no voice verification yet.
 - Photo screening is manual by design (no AI) — the admin queue is the gate.
 - Legal pages are solid starter templates, not a lawyer's review; add the
   registered business name/address and named Grievance Officer once the

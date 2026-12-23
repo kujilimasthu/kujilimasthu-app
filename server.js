@@ -154,19 +154,41 @@ function photoHiddenFor(u, viewerId) {
   return u.gender === 'woman' && u.hidePhoto === true &&
     viewerId !== u.id && !isMatch(viewerId, u.id);
 }
+// Premium model (Rajesh, 2026-12-23): ONE-TIME ₹49 unlocks everything
+// (like/super-like, see who liked you, chat with matches, unlimited swipes)
+// with no separate per-feature charges and no monthly/auto-renew charge.
+// Free members can only view profiles and pass. Girls get Premium FREE:
+// an approved woman is effectively Premium automatically, with no payment
+// and no manual activation step. The stored `premium` boolean is the paid /
+// admin-granted flag; effectivePremium() is what gating must use everywhere.
+function premiumFreeForGirls(u) {
+  return u.gender === 'woman' && u.verifyStatus === 'approved';
+}
+function effectivePremium(u) {
+  return !!u.premium || premiumFreeForGirls(u);
+}
+const PREMIUM_REQUIRED_MSG = 'Premium required. One-time ₹49 unlocks everything: like, see who liked you and chat. No monthly charge, no separate charges. Girls get Premium FREE.';
+function requirePremium(res, user) {
+  if (effectivePremium(user)) return true;
+  sendJson(res, 403, { error: PREMIUM_REQUIRED_MSG, premiumRequired: true });
+  return false;
+}
 function publicUser(u, viewerId) {
   const hidden = photoHiddenFor(u, viewerId);
   return {
     id: u.id, name: u.name, age: u.age, gender: u.gender, seeking: u.seeking,
     city: u.city, bio: u.bio, interests: u.interests,
     photo: hidden ? null : (u.photo || null), photoHidden: hidden,
-    verified: u.verifyStatus === 'approved', premium: !!u.premium
+    verified: u.verifyStatus === 'approved', premium: effectivePremium(u)
   };
 }
 function meUser(u) {
   return Object.assign(publicUser(u, u.id), {
     email: u.email, selfie: u.selfie || null, verifyStatus: u.verifyStatus, rejectReason: u.rejectReason || null,
-    pose: u.pose || null, premiumRequest: !!u.premiumRequest, hidePhoto: !!u.hidePhoto, createdAt: u.createdAt
+    pose: u.pose || null, premiumRequest: !!u.premiumRequest, hidePhoto: !!u.hidePhoto, createdAt: u.createdAt,
+    // premium (from publicUser) is EFFECTIVE premium. These say why:
+    premiumPaid: !!u.premium,
+    premiumFree: premiumFreeForGirls(u) && !u.premium
   });
 }
 const findUser = (uid) => db.users.find((u) => u.id === uid);
@@ -287,10 +309,10 @@ const LEGAL = {
   terms: ['Terms of Service', `
 <p><strong>Kujilimasthu</strong> (kujilimasthu.com) — “No Fake, Only Real Love” — is an online dating platform for adults.</p>
 <h2>1. 18+ only</h2><p>You must be at least 18 years old to create an account. Accounts of minors will be removed.</p>
-<h2>2. Real profiles only</h2><p>Fake profiles are banned. Your profile photo must be a clear, recent photo of you alone. Cartoons, AI faces, screenshots, stock or celebrity photos, and group photos are not accepted. Every member must complete selfie verification: a profile photo plus a live selfie in a random pose we give you. Our team checks both photos by hand; only approved members can swipe, chat, or appear to others. Changing your profile photo requires re-verification.</p>
+<h2>2. Real profiles only</h2><p>Fake profiles are banned. Your profile photo must be a clear, recent photo of you alone. Cartoons, AI faces, screenshots, stock or celebrity photos, and group photos are not accepted. Every member must complete selfie verification: a profile photo plus a live selfie in a random pose we give you. Our team checks both photos by hand; only approved members can view profiles or appear to others; liking and chatting also need Premium (free for approved women members — see section 5). Changing your profile photo requires re-verification.</p>
 <h2>3. Community rules</h2><p>No harassment, hate speech, threats, spam, scams, solicitation, or sexually explicit content involving anyone who has not consented. Do not ask other members for money. We may warn, suspend, or permanently remove accounts that break these rules, with or without notice.</p>
 <h2>4. Safety</h2><p>You are responsible for your interactions. Meet in public places, tell a friend, and never share financial details. Use Report and Block in the app for any member who makes you uncomfortable.</p>
-<h2>5. Premium</h2><p>Kujilimasthu Premium costs ₹49 per month and includes unlimited swipes, seeing who liked you, and voice-verified-only filters where available. Premium does not guarantee matches. See the Refund &amp; Cancellation Policy.</p>
+<h2>5. Free and Premium</h2><p>Joining and verification are free. Free members can view profiles and pass, but cannot like, see who liked them, or chat. <strong>Kujilimasthu Premium is a one-time payment of ₹49</strong> — not monthly, with no auto-renewal and no separate charges for photos, requests or chat. Premium unlocks everything: like and super-like, see who liked you, chat with your matches, and unlimited swipes. <strong>Women members get Premium free</strong> automatically once their verification is approved. Premium does not guarantee matches. See the Refund &amp; Cancellation Policy.</p>
 <h2>6. Your content</h2><p>You keep ownership of your photos and messages and give us permission to display them inside the service so it can work. Verification selfies are private, are never shown on your profile, and are visible only to our verification team.</p>
 <h2>7. Liability</h2><p>The service is provided “as is”. To the extent permitted by Indian law, we are not liable for the conduct of members or for indirect losses.</p>
 <h2>8. Law</h2><p>These terms are governed by the laws of India. Questions: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`],
@@ -303,9 +325,9 @@ const LEGAL = {
 <h2>Security</h2><p>Passwords are stored hashed, never in plain text. Verification selfies are restricted to the verification team. No system is perfectly secure; report concerns to us immediately.</p>
 <h2>Children</h2><p>The service is strictly 18+. We do not knowingly collect data from minors.</p>`],
   refund: ['Refund & Cancellation Policy', `
-<p>Kujilimasthu Premium is ₹49 per month.</p>
-<h2>Cancellation</h2><p>You may cancel Premium at any time by writing to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>. There is no auto-renewal at present: Premium runs for the paid month and then simply ends unless you pay again. Cancelling stops future charges; access continues until the end of the paid period.</p>
-<h2>Refunds</h2><p>If you were charged but Premium was not activated, or you were charged twice for the same period, write to us within 7 days and we will refund the amount to the original payment method within 7–10 business days after verification. Refunds are not given for partial months already used, for lack of matches, or for accounts removed for breaking our Terms.</p>
+<p><strong>Kujilimasthu Premium is a one-time payment of ₹49.</strong> It is not a subscription: there is no monthly charge and no auto-renewal, and there are no separate charges for seeing photos, sending requests, seeing who liked you, or chatting. Women members get Premium free automatically once verified, so they never need to pay.</p>
+<h2>Cancellation</h2><p>Because Premium is one-time, there is no subscription to cancel and nothing will be charged again. If you want Premium removed from your account, write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> and we will remove it; removing Premium does not by itself create a refund.</p>
+<h2>Refunds</h2><p>If you paid but Premium was not activated, or you paid twice by mistake, write to us within 7 days and we will refund the extra or unactivated amount to the original payment method within 7–10 business days after verification. Refunds are not given after Premium has been activated and used, for lack of matches, or for accounts removed for breaking our Terms.</p>
 <h2>Contact</h2><p><a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>`],
   grievance: ['Grievance Officer', `
 <p>For complaints about content, safety, privacy, payments, or any other concern, contact our Grievance Officer:</p>
@@ -513,11 +535,10 @@ async function handleApi(req, res, url) {
     if (!target || target.id === user.id || target.verifyStatus !== 'approved' || isBlockedEither(user.id, target.id)) {
       return sendJson(res, 404, { error: 'Profile not available.' });
     }
-    if (!user.premium) {
-      const today = now().slice(0, 10);
-      const count = db.swipes.filter((s) => s.from === user.id && s.at && s.at.slice(0, 10) === today).length;
-      if (count >= 50) return sendJson(res, 402, { error: 'Daily swipe limit reached. Premium (₹49/month) gives unlimited swipes.', premiumRequired: true });
-    }
+    // Free members may view profiles and pass only. Sending a request
+    // (like / super-like) is Premium. No daily cap: viewing/passing is
+    // unlimited for free, and Premium swiping is unlimited too.
+    if (action !== 'pass' && !requirePremium(res, user)) return;
     db.swipes = db.swipes.filter((s) => !(s.from === user.id && s.to === target.id));
     db.swipes.push({ from: user.id, to: target.id, action, at: now() });
     saveDb();
@@ -546,6 +567,10 @@ async function handleApi(req, res, url) {
     if (!other || !isMatch(user.id, other.id) || isBlockedEither(user.id, other.id)) {
       return sendJson(res, 403, { error: 'You can only chat with your matches.' });
     }
+    // Chat (reading and sending) is Premium. Existing matches are kept for
+    // free members — the match still shows in /api/matches — but opening or
+    // sending chat needs Premium (one-time ₹49, free for approved women).
+    if (!requirePremium(res, user)) return;
     if (method === 'GET') {
       const messages = db.messages.filter((m) =>
         (m.from === user.id && m.to === other.id) || (m.from === other.id && m.to === user.id));
@@ -564,7 +589,7 @@ async function handleApi(req, res, url) {
     const likers = db.users.filter((u) =>
       u.id !== user.id && u.verifyStatus === 'approved' &&
       liked(u.id, user.id) && !isBlockedEither(user.id, u.id));
-    if (!user.premium) {
+    if (!effectivePremium(user)) {
       return sendJson(res, 200, { count: likers.length, likes: [], premiumRequired: true });
     }
     return sendJson(res, 200, { count: likers.length, likes: likers.map((u) => publicUser(u, user.id)), premiumRequired: false });
@@ -598,22 +623,27 @@ async function handleApi(req, res, url) {
   // ----- premium -----
   if (p === '/api/premium/config' && method === 'GET') {
     return sendJson(res, 200, {
-      amountPaise: 4900, currency: 'INR', label: '₹49/month',
+      amountPaise: 4900, currency: 'INR', label: '₹49 one-time', billing: 'one-time',
       razorpayConfigured: !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
       razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
       upi: {
         id: UPI_ID, amount: 49, payLink: UPI_PAY_LINK, qr: '/upi-qr.svg',
         supportEmail: SUPPORT_EMAIL
       },
-      note: `Pay ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL}, then request Premium. Our team will verify and activate it.`
+      note: `Premium is one-time ₹49 (no monthly or auto-renew charge, no separate charges for photo, requests or chat; girls get Premium FREE). Pay ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL}, then request Premium. Our team will verify and activate it.`
     });
   }
   if (p === '/api/premium/request' && method === 'POST') {
     if (!user) return sendJson(res, 401, { error: 'Please log in.' });
+    if (effectivePremium(user)) {
+      return sendJson(res, 200, { ok: true, alreadyPremium: true, message: premiumFreeForGirls(user) && !user.premium
+        ? 'Premium FREE for girls is already active on your account. No payment needed.'
+        : 'Premium is already active on your account. One-time ₹49 — no monthly charge.' });
+    }
     user.premiumRequest = true;
     user.premiumRequestedAt = now();
     saveDb();
-    return sendJson(res, 200, { ok: true, message: `Premium requested ✅ If you have paid ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL} from ${user.email}. We will verify it and activate Premium.` });
+    return sendJson(res, 200, { ok: true, message: `Premium requested ✅ If you have paid the one-time ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL} from ${user.email}. We will verify it and activate Premium.` });
   }
 
   // ----- admin -----
@@ -654,7 +684,9 @@ async function handleApi(req, res, url) {
       const users = db.users.map((u) => ({
         id: u.id, name: u.name, email: u.email, age: u.age, gender: u.gender, city: u.city,
         photo: u.photo || null, hidePhoto: !!u.hidePhoto,
-        verifyStatus: u.verifyStatus, premium: !!u.premium, premiumRequest: !!u.premiumRequest,
+        verifyStatus: u.verifyStatus, premium: !!u.premium,
+        premiumFree: premiumFreeForGirls(u) && !u.premium, effectivePremium: effectivePremium(u),
+        premiumRequest: !!u.premiumRequest,
         createdAt: u.createdAt
       }));
       return sendJson(res, 200, { users });
