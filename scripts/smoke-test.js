@@ -56,10 +56,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('landing page present (logged-out first screen)',
       home.text.includes('renderLanding') && home.text.includes('Register Now') &&
       home.text.includes('Real people.') && home.text.includes('How Kujilimasthu works') &&
-      home.text.includes('Premium FREE for girls') && home.text.includes('₹49 one-time') &&
+      home.text.includes('Premium FREE for women') && home.text.includes('₹49 one-time') &&
       home.text.includes('Free vs Premium') && home.text.includes('No separate charges') &&
       home.text.includes('No monthly charge') && home.text.includes('No auto-renewal') &&
       home.text.includes('Hide my photo') && home.text.includes('Back to home'));
+    check('redesign: Women wording, example profiles, white-pink palette',
+      home.text.includes('Premium FREE for women') && home.text.includes('Women pay ₹0') &&
+      home.text.includes('Example profile') && home.text.includes('See how profiles look') &&
+      home.text.includes('--bg:#fff7f9') && home.text.includes('--pink:#d81b60') &&
+      !/\bGirls\b/.test(home.text) && !/\bgirls\b/.test(home.text));
     check('no monthly pricing / voice-verified claim anywhere in app page',
       !home.text.includes('₹49/month') && !home.text.includes('/month</small>') &&
       !home.text.includes('Voice-verified') && !home.text.includes('50/day'));
@@ -182,7 +187,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const cfg = await req('GET', '/api/premium/config');
     check('premium config ₹49 one-time, razorpay placeholder off',
       cfg.json.amountPaise === 4900 && cfg.json.label === '₹49 one-time' && cfg.json.billing === 'one-time' &&
-      /one-time/i.test(cfg.json.note) && /girls get Premium FREE/i.test(cfg.json.note) &&
+      /one-time/i.test(cfg.json.note) && /women get Premium FREE/i.test(cfg.json.note) &&
       cfg.json.razorpayConfigured === false, cfg.text);
     check('premium config UPI id/link/qr/support',
       cfg.json.upi?.id === 'chinnuajesh@axl' && cfg.json.upi?.amount === 49 &&
@@ -202,9 +207,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const premReqWoman = await req('POST', '/api/premium/request', {}, a.json.token);
     check('woman premium request: already active free, no payment',
       premReqWoman.status === 200 && premReqWoman.json.alreadyPremium === true &&
-      /FREE for girls/.test(premReqWoman.json.message), premReqWoman.text);
-    check('app page premium card: one-time + girls-free-active copy',
-      home.text.includes('Premium FREE for girls — active') && home.text.includes('one-time') &&
+      /FREE for women/.test(premReqWoman.json.message), premReqWoman.text);
+    check('app page premium card: one-time + women-free-active copy',
+      home.text.includes('Premium FREE for women — active') && home.text.includes('one-time') &&
       home.text.includes('Chat is Premium'));
     const premOn = await req('POST', '/api/admin/premium', { userId: b.json.user.id, premium: true }, at);
     check('admin activates premium manually', premOn.status === 200 && premOn.json.premium === true);
