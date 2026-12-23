@@ -71,9 +71,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('logged-out routing goes to landing, not registration form',
       home.text.includes('if (!me) return renderLanding();'));
     check('GET /logo.webp', (await fetch(BASE + '/logo.webp')).status === 200);
-    check('GET /hero.webp', (await fetch(BASE + '/hero.webp')).status === 200);
+    check('GET /hero.jpg', (await fetch(BASE + '/hero.jpg')).status === 200);
     check('landing hero image + why-best section',
-      home.text.includes('/hero.webp') && home.text.includes('Why Kujilimasthu is the best') &&
+      home.text.includes('/hero.jpg') && home.text.includes('Why Kujilimasthu is the best') &&
       home.text.includes('How Kujilimasthu works'));
     check('GET /manifest.webmanifest', (await req('GET', '/manifest.webmanifest')).status === 200);
     check('GET /admin serves app shell', (await req('GET', '/admin')).text.includes('Kujilimasthu'));
@@ -210,13 +210,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       /FREE for women/.test(premReqWoman.json.message), premReqWoman.text);
     check('app page premium card: one-time + women-free-active copy',
       home.text.includes('Premium FREE for women — active') && home.text.includes('one-time') &&
-      home.text.includes('Chat is Premium'));
+      home.text.includes('Chat with your matches') && home.text.includes('free for everyone') && !home.text.includes('Chat is Premium') && !home.text.includes('Change password'));
     check('premium UI: SVG icons, plan card, upgrade UPI modal',
       home.text.includes('IC_CROWN') && home.text.includes('IC_DISCOVER') && home.text.includes('IC_HEART') &&
       home.text.includes('Your plan: Free') && home.text.includes('Premium active') &&
       home.text.includes('Premium FREE for women') && home.text.includes('Upgrade to Premium') &&
       home.text.includes('showPremiumGate') && home.text.includes('Copy UPI ID') &&
       home.text.includes('Pay ₹49 with UPI app') && home.text.includes('I have paid — request Premium'));
+    check('landing: premium price cards, free match chat, real photos',
+      home.text.includes('price-card premium') && home.text.includes('Women pay ₹0') &&
+      home.text.includes('Chat with your matches') && home.text.includes('/photo-cafe.jpg') &&
+      home.text.includes('/photo-date.jpg') && home.text.includes('real stock photographs'));
     check('likes tab: count, blurred free preview, view/share, matches state',
       home.text.includes('Who liked you') && home.text.includes('blur-preview') &&
       home.text.includes('View full details') && home.text.includes('See more profiles') &&
@@ -348,14 +352,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const chatKarthik = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
     check('chat profile shows real photo to match',
       chatKarthik.json.with.photo === DIVYA_PHOTO && chatKarthik.json.with.photoHidden === false, chatKarthik.text.slice(0, 200));
-    // Existing match + free member: match kept, chat gated until Premium.
+    // Existing match + free member: chat with matches is FREE.
     await req('POST', '/api/admin/premium', { userId: karthik.json.user.id, premium: false }, at);
     const freeChatSend = await req('POST', '/api/messages/' + divya.json.user.id, { text: 'hi' }, karthik.json.token);
-    check('free man chat send -> 403 premiumRequired',
-      freeChatSend.status === 403 && freeChatSend.json.premiumRequired === true, freeChatSend.text);
+    check('free man can chat with match (send)',
+      freeChatSend.status === 201, freeChatSend.text);
     const freeChatRead = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
-    check('free man chat open/read -> 403 premiumRequired',
-      freeChatRead.status === 403 && freeChatRead.json.premiumRequired === true, freeChatRead.text);
+    check('free man can chat with match (read)',
+      freeChatRead.status === 200 && freeChatRead.json.messages.length === 1, freeChatRead.text);
     const matchesFreeKarthik = await req('GET', '/api/matches', null, karthik.json.token);
     check('free man existing match still listed (nothing deleted)',
       matchesFreeKarthik.json.matches.some((u) => u.id === divya.json.user.id), matchesFreeKarthik.text.slice(0, 200));
@@ -366,7 +370,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const premChatSend = await req('POST', '/api/messages/' + divya.json.user.id, { text: 'Vanakkam Divya!' }, karthik.json.token);
     const premChatRead = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
     check('premium man chat send + read unlocked',
-      premChatSend.status === 201 && premChatRead.status === 200 && premChatRead.json.messages.length === 2,
+      premChatSend.status === 201 && premChatRead.status === 200 && premChatRead.json.messages.length === 3,
       premChatRead.text.slice(0, 200));
     // A different non-match still cannot see it.
     const deckGopi1 = await req('GET', '/api/deck', null, gopi.json.token);
