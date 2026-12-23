@@ -142,17 +142,31 @@ function safeEqual(a, b) {
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function publicUser(u) {
+// Photo privacy: a woman may hide her profile photo from non-matches.
+// This is enforced here, on the server: when hidePhoto is on and the viewer
+// is not the member herself and not a mutual match, the real photo data is
+// never included in the response (photo: null, photoHidden: true), so there
+// is nothing for the client to un-blur. Matched members (matches list, chat,
+// match celebration) see the real photo; if the match is blocked/removed the
+// member disappears from those views and the photo is hidden again. Old data
+// files without the hidePhoto field read as false (photo visible, as before).
+function photoHiddenFor(u, viewerId) {
+  return u.gender === 'woman' && u.hidePhoto === true &&
+    viewerId !== u.id && !isMatch(viewerId, u.id);
+}
+function publicUser(u, viewerId) {
+  const hidden = photoHiddenFor(u, viewerId);
   return {
     id: u.id, name: u.name, age: u.age, gender: u.gender, seeking: u.seeking,
-    city: u.city, bio: u.bio, interests: u.interests, photo: u.photo || null,
+    city: u.city, bio: u.bio, interests: u.interests,
+    photo: hidden ? null : (u.photo || null), photoHidden: hidden,
     verified: u.verifyStatus === 'approved', premium: !!u.premium
   };
 }
 function meUser(u) {
-  return Object.assign(publicUser(u), {
+  return Object.assign(publicUser(u, u.id), {
     email: u.email, selfie: u.selfie || null, verifyStatus: u.verifyStatus, rejectReason: u.rejectReason || null,
-    pose: u.pose || null, premiumRequest: !!u.premiumRequest, createdAt: u.createdAt
+    pose: u.pose || null, premiumRequest: !!u.premiumRequest, hidePhoto: !!u.hidePhoto, createdAt: u.createdAt
   });
 }
 const findUser = (uid) => db.users.find((u) => u.id === uid);
@@ -284,7 +298,7 @@ const LEGAL = {
 <p>This policy explains what Kujilimasthu (kujilimasthu.com) collects and why, in line with India’s Digital Personal Data Protection Act, 2023. By creating an account you consent to this processing; you may withdraw consent by deleting your account.</p>
 <h2>What we collect</h2><p>Account details (name, email, age, gender, who you are looking for, city, bio, interests); your profile photo; your verification selfie and pose (private, never shown on your profile); swipes, matches, messages, reports and blocks; premium status.</p>
 <h2>Why</h2><p>To run the service: verify you are real, show compatible profiles, enable matches and chat, keep members safe, process premium, and respond to grievances.</p>
-<h2>Sharing</h2><p>Your profile (name, age, city, bio, interests, profile photo) is visible to approved members. We do not sell personal data. We share data only with service providers needed to run the app (hosting, email, payments) and where required by law.</p>
+<h2>Sharing</h2><p>Your profile (name, age, city, bio, interests, profile photo) is visible to approved members. Women members may switch on “Hide my photo” in Profile: then only members they have matched with can see their profile photo, and everyone else sees a hidden placeholder instead. We do not sell personal data. We share data only with service providers needed to run the app (hosting, email, payments) and where required by law.</p>
 <h2>Retention &amp; your rights</h2><p>We keep your data while your account exists. You may request access, correction, or deletion of your data, and account deletion, by writing to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> from your registered email. Deletion requests are actioned within 30 days, subject to legal retention duties.</p>
 <h2>Security</h2><p>Passwords are stored hashed, never in plain text. Verification selfies are restricted to the verification team. No system is perfectly secure; report concerns to us immediately.</p>
 <h2>Children</h2><p>The service is strictly 18+. We do not knowingly collect data from minors.</p>`],
@@ -342,7 +356,7 @@ async function handleApi(req, res, url) {
       city: String(city || '').trim().slice(0, 60), bio: String(bio || '').trim().slice(0, 300),
       interests: Array.isArray(interests) ? interests.map(String).slice(0, 10) : [],
       photo: null, selfie: null, pose: null, verifyStatus: 'unverified', rejectReason: null,
-      premium: false, premiumRequest: false, acceptTermsAt: now(), createdAt: now()
+      premium: false, premiumRequest: false, hidePhoto: false, acceptTermsAt: now(), createdAt: now()
     };
     db.users.push(u);
     const token = id() + id();
@@ -440,6 +454,15 @@ async function handleApi(req, res, url) {
     if (body.bio !== undefined) user.bio = String(body.bio).trim().slice(0, 300);
     if (Array.isArray(body.interests)) user.interests = body.interests.map(String).slice(0, 10);
     if (['woman', 'man', 'everyone'].includes(body.seeking)) user.seeking = body.seeking;
+    if (body.hidePhoto !== undefined) {
+      if (typeof body.hidePhoto !== 'boolean') return sendJson(res, 400, { error: 'hidePhoto must be true or false.' });
+      // Product rule: the hide-my-photo option is for women members.
+      // Turning it off is always allowed (also clears any legacy value).
+      if (body.hidePhoto && user.gender !== 'woman') {
+        return sendJson(res, 403, { error: 'Hide my photo is available for women members.' });
+      }
+      user.hidePhoto = body.hidePhoto;
+    }
     saveDb();
     return sendJson(res, 200, { user: meUser(user) });
   }
@@ -478,7 +501,7 @@ async function handleApi(req, res, url) {
       !swiped.has(u.id) && !isBlockedEither(user.id, u.id) &&
       (user.seeking === 'everyone' || u.gender === user.seeking) &&
       (u.seeking === 'everyone' || u.seeking === user.gender)
-    ).map(publicUser);
+    ).map((u) => publicUser(u, user.id));
     return sendJson(res, 200, { deck });
   }
 
@@ -499,7 +522,7 @@ async function handleApi(req, res, url) {
     db.swipes.push({ from: user.id, to: target.id, action, at: now() });
     saveDb();
     const matched = (action === 'like' || action === 'super') && liked(target.id, user.id);
-    return sendJson(res, 200, { ok: true, matched, match: matched ? publicUser(target) : null });
+    return sendJson(res, 200, { ok: true, matched, match: matched ? publicUser(target, user.id) : null });
   }
 
   if (p === '/api/matches' && method === 'GET') {
@@ -511,7 +534,7 @@ async function handleApi(req, res, url) {
       const msgs = db.messages.filter((m) =>
         (m.from === user.id && m.to === u.id) || (m.from === u.id && m.to === user.id));
       const last = msgs[msgs.length - 1] || null;
-      return Object.assign(publicUser(u), { lastMessage: last ? { text: last.text, at: last.at, mine: last.from === user.id } : null });
+      return Object.assign(publicUser(u, user.id), { lastMessage: last ? { text: last.text, at: last.at, mine: last.from === user.id } : null });
     });
     return sendJson(res, 200, { matches });
   }
@@ -526,7 +549,7 @@ async function handleApi(req, res, url) {
     if (method === 'GET') {
       const messages = db.messages.filter((m) =>
         (m.from === user.id && m.to === other.id) || (m.from === other.id && m.to === user.id));
-      return sendJson(res, 200, { messages, with: publicUser(other) });
+      return sendJson(res, 200, { messages, with: publicUser(other, user.id) });
     }
     const text = String(body.text || '').trim().slice(0, 1000);
     if (!text) return sendJson(res, 400, { error: 'Message is empty.' });
@@ -544,7 +567,7 @@ async function handleApi(req, res, url) {
     if (!user.premium) {
       return sendJson(res, 200, { count: likers.length, likes: [], premiumRequired: true });
     }
-    return sendJson(res, 200, { count: likers.length, likes: likers.map(publicUser), premiumRequired: false });
+    return sendJson(res, 200, { count: likers.length, likes: likers.map((u) => publicUser(u, user.id)), premiumRequired: false });
   }
 
   if (p === '/api/report' && method === 'POST') {
@@ -626,8 +649,11 @@ async function handleApi(req, res, url) {
       return sendJson(res, 200, { ok: true, userId: u.id, verifyStatus: u.verifyStatus });
     }
     if (p === '/api/admin/users' && method === 'GET') {
+      // Admin always sees the real photo, even when the member hides it
+      // from non-matches (verification/safety checks need it).
       const users = db.users.map((u) => ({
         id: u.id, name: u.name, email: u.email, age: u.age, gender: u.gender, city: u.city,
+        photo: u.photo || null, hidePhoto: !!u.hidePhoto,
         verifyStatus: u.verifyStatus, premium: !!u.premium, premiumRequest: !!u.premiumRequest,
         createdAt: u.createdAt
       }));

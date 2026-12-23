@@ -19,6 +19,12 @@ so anyone can open kujilimasthu.com and join — no Muse account needed.
   never on the profile or in the deck API).
 - Swipe deck (drag or Pass / ⭐ Super / ❤️ Like), mutual match celebration,
   matches list, chat with matches only (5s polling)
+- **Hide my photo (women)**: a Profile toggle (default off, change anytime).
+  When on, the server never sends her real photo to non-matches — deck and
+  who-liked-you show a 🔒 hidden placeholder (`photo: null, photoHidden: true`
+  in the API, so there is nothing to un-blur client-side). Matches, chat, the
+  member herself, and Admin still see the real photo. Blocking/unmatching
+  hides it again automatically. Old data files without the field read as off.
 - Who liked you — **Premium ₹49/month** (free members see the count only;
   free plan also has a 50 swipes/day limit, Premium is unlimited)
 - Premium request in-app; **admin activates manually** after payment.
