@@ -1182,13 +1182,7 @@ function renderProfile(msg) {
     <button class="btn ghost" onclick="retake()">Change photo &amp; re-verify</button>
   </div>
   <div class="card"><h2>Account security</h2>
-    <h3>Change password</h3>
-    <form id="changePasswordForm">
-      <label>Current password</label><input name="currentPassword" type="password" required autocomplete="current-password">
-      <label>New password (8+ characters)</label><input name="newPassword" type="password" required minlength="8" autocomplete="new-password">
-      <button class="btn" type="submit">Change password</button>
-    </form>
-    <h3 style="margin-top:22px">Forgot / reset password</h3>
+    <h3>Reset password</h3>
     <p class="sub">Forgot your password? Request a reset code, then our team gives you a 6-digit code (valid 30 minutes) after checking you wrote from your registered email.</p>
     <button class="btn ghost" onclick="showResetHelp()">Reset password</button>
   </div>
@@ -1219,15 +1213,6 @@ function renderProfile(msg) {
       }});
       me = d.user;
       renderProfile('Profile saved.');
-      window.scrollTo(0,0);
-    } catch(err){ alert(err.message); }
-  });
-  document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    try {
-      const d = await api('/api/password/change', {body:{currentPassword: f.get('currentPassword'), newPassword: f.get('newPassword')}});
-      renderProfile(d.message);
       window.scrollTo(0,0);
     } catch(err){ alert(err.message); }
   });
