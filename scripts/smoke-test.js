@@ -36,7 +36,7 @@ async function req(method, p, body, token) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
-  const server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+  let server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
     env: { ...process.env, PORT: String(PORT), DATA_FILE: dataFile, BACKUP_DIR: backupDir, BACKUP_INTERVAL_MS: '1000', BACKUP_KEEP: '50', ADMIN_USER: 'admin', ADMIN_PASS: 'test-admin-pass' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
@@ -209,6 +209,141 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('reset revokes old sessions', meAfterReset.status === 401);
     const resetLogin = await req('POST', '/api/login', { email: 'anitha@test.in', password: 'resetpassword123' });
     check('login with reset password', resetLogin.status === 200 && !!resetLogin.json.token, resetLogin.text);
+
+    console.log('== hide my photo (women) ==');
+    const DIVYA_PHOTO = TINY_JPEG + 'DIVYA-REAL-PHOTO-MARKER';
+    const mkApproved = async (name, email, gender, seeking, age, photo) => {
+      const u = await mk(name, email, gender, seeking, age);
+      await req('POST', '/api/verification/start', {}, u.json.token);
+      await req('POST', '/api/verification/submit', { photo, selfie: photo }, u.json.token);
+      await req('POST', '/api/admin/verify', { userId: u.json.user.id, decision: 'approve' }, at);
+      return u;
+    };
+    const divya = await mkApproved('Divya', 'divya@test.in', 'woman', 'man', 25, DIVYA_PHOTO);
+    const karthik = await mkApproved('Karthik', 'karthik@test.in', 'man', 'woman', 27, TINY_JPEG + 'KARTHIK');
+    const gopi = await mkApproved('Gopi', 'gopi@test.in', 'man', 'woman', 29, TINY_JPEG + 'GOPI');
+    const meDivya0 = await req('GET', '/api/me', null, divya.json.token);
+    check('hide photo default OFF for new woman member',
+      meDivya0.json.user.hidePhoto === false && meDivya0.json.user.photo === DIVYA_PHOTO, meDivya0.text.slice(0, 200));
+    const deckGopi0 = await req('GET', '/api/deck', null, gopi.json.token);
+    const divyaInDeck0 = deckGopi0.json.deck.find((u) => u.id === divya.json.user.id);
+    check('photo visible in deck before hiding',
+      !!divyaInDeck0 && divyaInDeck0.photo === DIVYA_PHOTO && divyaInDeck0.photoHidden === false);
+    const maleHide = await req('POST', '/api/profile', { hidePhoto: true }, karthik.json.token);
+    check('male cannot enable hide photo', maleHide.status === 403, maleHide.text);
+    const meKarthik = await req('GET', '/api/me', null, karthik.json.token);
+    check('male hidePhoto stays false', meKarthik.json.user.hidePhoto === false);
+    const hideOn = await req('POST', '/api/profile', { hidePhoto: true }, divya.json.token);
+    check('woman enables hide photo, own photo still visible to herself',
+      hideOn.status === 200 && hideOn.json.user.hidePhoto === true && hideOn.json.user.photo === DIVYA_PHOTO, hideOn.text.slice(0, 200));
+    const deckKarthik = await req('GET', '/api/deck', null, karthik.json.token);
+    const divyaHidden = deckKarthik.json.deck.find((u) => u.id === divya.json.user.id);
+    check('non-match deck: photo null + photoHidden true',
+      !!divyaHidden && divyaHidden.photo === null && divyaHidden.photoHidden === true, deckKarthik.text.slice(0, 300));
+    check('non-match deck response contains no real photo data',
+      !deckKarthik.text.includes('DIVYA-REAL-PHOTO-MARKER'));
+    // Who-liked-you (premium) must not leak either, before any match.
+    await req('POST', '/api/swipe', { toId: karthik.json.user.id, action: 'like' }, divya.json.token);
+    await req('POST', '/api/admin/premium', { userId: karthik.json.user.id, premium: true }, at);
+    const likesKarthik = await req('GET', '/api/likes', null, karthik.json.token);
+    const divyaLiker = likesKarthik.json.likes.find((u) => u.id === divya.json.user.id);
+    check('premium who-liked-you: hidden photo not leaked',
+      !!divyaLiker && divyaLiker.photo === null && divyaLiker.photoHidden === true &&
+      !likesKarthik.text.includes('DIVYA-REAL-PHOTO-MARKER'), likesKarthik.text.slice(0, 300));
+    const adminUsers = await req('GET', '/api/admin/users', null, at);
+    const divyaAdmin = adminUsers.json.users.find((u) => u.id === divya.json.user.id);
+    check('admin members view still sees real photo + hide flag',
+      !!divyaAdmin && divyaAdmin.photo === DIVYA_PHOTO && divyaAdmin.hidePhoto === true);
+    // Mutual match reveals the photo.
+    const likeBack = await req('POST', '/api/swipe', { toId: divya.json.user.id, action: 'like' }, karthik.json.token);
+    check('match celebration shows real photo to match',
+      likeBack.json.matched === true && likeBack.json.match.photo === DIVYA_PHOTO && likeBack.json.match.photoHidden === false, likeBack.text.slice(0, 300));
+    const matchesKarthik = await req('GET', '/api/matches', null, karthik.json.token);
+    const divyaMatch = matchesKarthik.json.matches.find((u) => u.id === divya.json.user.id);
+    check('matches list shows real photo to match', !!divyaMatch && divyaMatch.photo === DIVYA_PHOTO);
+    const chatKarthik = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
+    check('chat profile shows real photo to match',
+      chatKarthik.json.with.photo === DIVYA_PHOTO && chatKarthik.json.with.photoHidden === false, chatKarthik.text.slice(0, 200));
+    // A different non-match still cannot see it.
+    const deckGopi1 = await req('GET', '/api/deck', null, gopi.json.token);
+    const divyaForGopi = deckGopi1.json.deck.find((u) => u.id === divya.json.user.id);
+    check('other non-match still sees hidden placeholder data',
+      !!divyaForGopi && divyaForGopi.photo === null && divyaForGopi.photoHidden === true &&
+      !deckGopi1.text.includes('DIVYA-REAL-PHOTO-MARKER'));
+    // Turning it off restores deck photo; turning back on hides again.
+    const hideOff = await req('POST', '/api/profile', { hidePhoto: false }, divya.json.token);
+    check('woman disables hide photo', hideOff.status === 200 && hideOff.json.user.hidePhoto === false);
+    const deckGopi2 = await req('GET', '/api/deck', null, gopi.json.token);
+    const divyaRestored = deckGopi2.json.deck.find((u) => u.id === divya.json.user.id);
+    check('disabling restores photo in deck',
+      !!divyaRestored && divyaRestored.photo === DIVYA_PHOTO && divyaRestored.photoHidden === false);
+    await req('POST', '/api/profile', { hidePhoto: true }, divya.json.token);
+    const deckGopi3 = await req('GET', '/api/deck', null, gopi.json.token);
+    check('re-enabling hides photo again',
+      deckGopi3.json.deck.find((u) => u.id === divya.json.user.id)?.photo === null &&
+      !deckGopi3.text.includes('DIVYA-REAL-PHOTO-MARKER'));
+    // Block closes match/chat, so the photo is unreachable again.
+    await req('POST', '/api/block', { userId: divya.json.user.id }, karthik.json.token);
+    const matchesAfterBlock2 = await req('GET', '/api/matches', null, karthik.json.token);
+    const chatAfterBlock2 = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
+    check('after block, match + chat (and photo) are gone',
+      !matchesAfterBlock2.json.matches.some((u) => u.id === divya.json.user.id) && chatAfterBlock2.status === 403);
+    // Admin verification queue sees the real photo even with hide ON.
+    const hema = await mk('Hema', 'hema@test.in', 'woman', 'man', 24);
+    await req('POST', '/api/profile', { hidePhoto: true }, hema.json.token);
+    await req('POST', '/api/verification/start', {}, hema.json.token);
+    await req('POST', '/api/verification/submit', { photo: TINY_JPEG + 'HEMA-MARKER', selfie: TINY_JPEG + 'HEMA-MARKER' }, hema.json.token);
+    const queueHema = await req('GET', '/api/admin/queue', null, at);
+    const hemaQueued = queueHema.json.queue.find((u) => u.id === hema.json.user.id);
+    check('admin verification queue sees real photo despite hide ON',
+      !!hemaQueued && hemaQueued.photo === TINY_JPEG + 'HEMA-MARKER');
+    check('app page has hide-photo toggle + placeholder copy',
+      home.text.includes('Hide my photo') && home.text.includes('Only people you match with can see your photo') &&
+      home.text.includes('Photo hidden'));
+
+    console.log('== old data compatibility (no hidePhoto field) ==');
+    server.kill();
+    await sleep(300);
+    const OLD_PHOTO = TINY_JPEG + 'OLD-DATA-PHOTO-MARKER';
+    const oldDb = {
+      users: [
+        { id: 'oldwoman0000000000000001', name: 'OldWoman', email: 'oldw@test.in', salt: 'x', passHash: 'x',
+          age: 26, gender: 'woman', seeking: 'man', city: 'Madurai', bio: '', interests: [],
+          photo: OLD_PHOTO, selfie: OLD_PHOTO, pose: 'Thumbs up', verifyStatus: 'approved',
+          premium: false, premiumRequest: false, createdAt: '2026-12-22T00:00:00.000Z' },
+        { id: 'oldman000000000000000001', name: 'OldMan', email: 'oldm@test.in', salt: 'x', passHash: 'x',
+          age: 28, gender: 'man', seeking: 'woman', city: 'Madurai', bio: '', interests: [],
+          photo: TINY_JPEG + 'OLDMAN', selfie: TINY_JPEG + 'OLDMAN', pose: 'Thumbs up', verifyStatus: 'approved',
+          premium: false, premiumRequest: false, createdAt: '2026-12-22T00:00:00.000Z' }
+      ],
+      swipes: [], messages: [], reports: [], blocks: [],
+      sessions: { 'old-token-woman': 'oldwoman0000000000000001', 'old-token-man': 'oldman000000000000000001' },
+      passwordResets: []
+    };
+    fs.writeFileSync(dataFile, JSON.stringify(oldDb));
+    server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+      env: { ...process.env, PORT: String(PORT), DATA_FILE: dataFile, BACKUP_DIR: backupDir, BACKUP_INTERVAL_MS: '1000', BACKUP_KEEP: '50', ADMIN_USER: 'admin', ADMIN_PASS: 'test-admin-pass' },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    server.stdout.on('data', (d) => { serverLog += d; });
+    server.stderr.on('data', (d) => { serverLog += d; });
+    for (let i = 0; i < 50; i++) {
+      try { const h = await req('GET', '/health'); if (h.status === 200) break; } catch {}
+      await sleep(200);
+    }
+    const meOld = await req('GET', '/api/me', null, 'old-token-woman');
+    check('old account loads, hidePhoto defaults false, no re-registration',
+      meOld.status === 200 && meOld.json.user.hidePhoto === false && meOld.json.user.photo === OLD_PHOTO, meOld.text.slice(0, 200));
+    const deckOldMan = await req('GET', '/api/deck', null, 'old-token-man');
+    const oldInDeck = deckOldMan.json.deck.find((u) => u.id === 'oldwoman0000000000000001');
+    check('old member photo visible in deck as before (default off)',
+      !!oldInDeck && oldInDeck.photo === OLD_PHOTO && oldInDeck.photoHidden === false, deckOldMan.text.slice(0, 200));
+    const oldHide = await req('POST', '/api/profile', { hidePhoto: true }, 'old-token-woman');
+    const deckOldMan2 = await req('GET', '/api/deck', null, 'old-token-man');
+    check('old member can enable hide, deck then hides photo',
+      oldHide.status === 200 && oldHide.json.user.hidePhoto === true &&
+      deckOldMan2.json.deck.find((u) => u.id === 'oldwoman0000000000000001')?.photo === null &&
+      !deckOldMan2.text.includes('OLD-DATA-PHOTO-MARKER'));
 
     console.log('== automatic backups ==');
     await sleep(1300); // let at least one interval backup fire after startup
