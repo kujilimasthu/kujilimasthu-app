@@ -37,13 +37,14 @@ const UPI_ID = 'chinnuajesh@axl';
 const UPI_PAY_LINK = 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR';
 
 // ---------- persistence ----------
-let db = { users: [], swipes: [], messages: [], reports: [], blocks: [], sessions: {}, passwordResets: [] };
+let db = { users: [], swipes: [], messages: [], reports: [], blocks: [], sessions: {}, passwordResets: [], deletionRequests: [] };
 function loadDb() {
   try {
     const raw = fs.readFileSync(DATA_FILE, 'utf8');
     const parsed = JSON.parse(raw);
     db = Object.assign(db, parsed);
     if (!Array.isArray(db.passwordResets)) db.passwordResets = [];
+    if (!Array.isArray(db.deletionRequests)) db.deletionRequests = []; // old data files predate delete requests
   } catch (e) {
     if (e.code !== 'ENOENT') console.error('data load failed, starting empty:', e.message);
   }
@@ -173,11 +174,76 @@ function requirePremium(res, user) {
   sendJson(res, 403, { error: PREMIUM_REQUIRED_MSG, premiumRequired: true });
   return false;
 }
+// ----- Hinge-style profile details (prompts / looking-for / lifestyle) -----
+// All optional and backward compatible: old records without these fields
+// read as empty, and members are prompted in Profile to complete them.
+const LOOKING_FOR = ['serious', 'casual', 'friendship', 'marriage'];
+const PROMPT_QUESTIONS = [
+  'A perfect Sunday is...', "I'm looking for...", 'Two truths and a lie...',
+  'My simple pleasure...', 'Together we could...', 'The way to my heart is...',
+  'A life goal of mine...', 'I geek out on...'
+];
+function cleanInterests(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const x of v) {
+    const t = String(x || '').trim().slice(0, 30);
+    if (t && !out.some((y) => y.toLowerCase() === t.toLowerCase())) out.push(t);
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+function cleanPrompts(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const x of v) {
+    if (!x || typeof x !== 'object') continue;
+    const q = String(x.question || '').trim().slice(0, 80);
+    const a = String(x.answer || '').trim().slice(0, 160);
+    if (!q || !a) continue;
+    // Question must be one of ours, or a short custom question ending in .../?
+    if (!PROMPT_QUESTIONS.includes(q) && !/(\.\.\.|\?)$/.test(q)) continue;
+    if (out.some((y) => y.question === q)) continue;
+    out.push({ question: q, answer: a });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+function cleanLifestyle(v) {
+  const src = (v && typeof v === 'object') ? v : {};
+  const pick = (val, allowed) => allowed.includes(val) ? val : '';
+  return {
+    food: pick(src.food, ['veg', 'non-veg', 'eggetarian']),
+    smoking: pick(src.smoking, ['no', 'occasionally', 'yes']),
+    drinking: pick(src.drinking, ['no', 'occasionally', 'yes']),
+    languages: Array.isArray(src.languages)
+      ? src.languages.map((x) => String(x || '').trim().slice(0, 24)).filter(Boolean).slice(0, 6)
+      : String(src.languages || '').split(',').map((x) => x.trim().slice(0, 24)).filter(Boolean).slice(0, 6),
+    education: String(src.education || '').trim().slice(0, 60),
+    work: String(src.work || '').trim().slice(0, 60)
+  };
+}
+function profileDetails(u) {
+  return {
+    prompts: cleanPrompts(u.prompts),
+    lookingFor: LOOKING_FOR.includes(u.lookingFor) ? u.lookingFor : '',
+    lifestyle: cleanLifestyle(u.lifestyle)
+  };
+}
+function profileComplete(u) {
+  const d = profileDetails(u);
+  return !!(u.bio && cleanInterests(u.interests).length && d.prompts.length && d.lookingFor);
+}
+function pendingDeletion(userId) {
+  return db.deletionRequests.find((r) => r.userId === userId && r.status === 'pending') || null;
+}
 function publicUser(u, viewerId) {
   const hidden = photoHiddenFor(u, viewerId);
   return {
     id: u.id, name: u.name, age: u.age, gender: u.gender, seeking: u.seeking,
-    city: u.city, bio: u.bio, interests: u.interests,
+    city: u.city, bio: u.bio, interests: cleanInterests(u.interests),
+    prompts: profileDetails(u).prompts, lookingFor: profileDetails(u).lookingFor,
+    lifestyle: profileDetails(u).lifestyle,
     photo: hidden ? null : (u.photo || null), photoHidden: hidden,
     verified: u.verifyStatus === 'approved', premium: effectivePremium(u)
   };
@@ -188,7 +254,11 @@ function meUser(u) {
     pose: u.pose || null, premiumRequest: !!u.premiumRequest, hidePhoto: !!u.hidePhoto, createdAt: u.createdAt,
     // premium (from publicUser) is EFFECTIVE premium. These say why:
     premiumPaid: !!u.premium,
-    premiumFree: premiumFreeForGirls(u) && !u.premium
+    premiumFree: premiumFreeForGirls(u) && !u.premium,
+    profileComplete: profileComplete(u),
+    deletionRequest: (() => { const r = pendingDeletion(u.id);
+      return r ? { id: r.id, status: r.status, requestedAt: r.requestedAt } : null; })(),
+    deletionDeclinedAt: u.deletionDeclinedAt || null
   });
 }
 const findUser = (uid) => db.users.find((u) => u.id === uid);
@@ -318,10 +388,10 @@ const LEGAL = {
 <h2>8. Law</h2><p>These terms are governed by the laws of India. Questions: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`],
   privacy: ['Privacy Policy', `
 <p>This policy explains what Kujilimasthu (kujilimasthu.com) collects and why, in line with India’s Digital Personal Data Protection Act, 2023. By creating an account you consent to this processing; you may withdraw consent by deleting your account.</p>
-<h2>What we collect</h2><p>Account details (name, email, age, gender, who you are looking for, city, bio, interests); your profile photo; your verification selfie and pose (private, never shown on your profile); swipes, matches, messages, reports and blocks; premium status.</p>
+<h2>What we collect</h2><p>Account details (name, email, age, gender, who you are looking for, city, bio, interests, profile prompts and lifestyle answers you choose to add); your profile photo; your verification selfie and pose (private, never shown on your profile); swipes, matches, messages, reports and blocks; premium status.</p>
 <h2>Why</h2><p>To run the service: verify you are real, show compatible profiles, enable matches and chat, keep members safe, process premium, and respond to grievances.</p>
 <h2>Sharing</h2><p>Your profile (name, age, city, bio, interests, profile photo) is visible to approved members. Women members may switch on “Hide my photo” in Profile: then only members they have matched with can see their profile photo, and everyone else sees a hidden placeholder instead. We do not sell personal data. We share data only with service providers needed to run the app (hosting, email, payments) and where required by law.</p>
-<h2>Retention &amp; your rights</h2><p>We keep your data while your account exists. You may request access, correction, or deletion of your data, and account deletion, by writing to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> from your registered email. Deletion requests are actioned within 30 days, subject to legal retention duties.</p>
+<h2>Retention &amp; your rights</h2><p>We keep your data while your account exists. You may request account deletion in Profile (Delete account) — our team reviews and accepts or declines it — or request access, correction, or deletion of your data by writing to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> from your registered email. Deletion requests are actioned within 30 days, subject to legal retention duties.</p>
 <h2>Security</h2><p>Passwords are stored hashed, never in plain text. Verification selfies are restricted to the verification team. No system is perfectly secure; report concerns to us immediately.</p>
 <h2>Children</h2><p>The service is strictly 18+. We do not knowingly collect data from minors.</p>`],
   refund: ['Refund & Cancellation Policy', `
@@ -359,7 +429,7 @@ async function handleApi(req, res, url) {
   const user = authUser(req);
 
   if (p === '/api/register' && method === 'POST') {
-    const { name, email, password, age, gender, seeking, city, bio, interests, acceptTerms, confirm18 } = body;
+    const { name, email, password, age, gender, seeking, city, bio, interests, prompts, lookingFor, lifestyle, acceptTerms, confirm18 } = body;
     if (!name || !email || !password) return sendJson(res, 400, { error: 'Name, email and password are required.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email))) return sendJson(res, 400, { error: 'Please enter a valid email.' });
     if (String(password).length < 8) return sendJson(res, 400, { error: 'Password must be at least 8 characters.' });
@@ -376,7 +446,10 @@ async function handleApi(req, res, url) {
       age: ageNum, gender: ['woman', 'man', 'other'].includes(gender) ? gender : 'other',
       seeking: ['woman', 'man', 'everyone'].includes(seeking) ? seeking : 'everyone',
       city: String(city || '').trim().slice(0, 60), bio: String(bio || '').trim().slice(0, 300),
-      interests: Array.isArray(interests) ? interests.map(String).slice(0, 10) : [],
+      interests: cleanInterests(interests),
+      prompts: cleanPrompts(prompts),
+      lookingFor: LOOKING_FOR.includes(lookingFor) ? lookingFor : '',
+      lifestyle: cleanLifestyle(lifestyle),
       photo: null, selfie: null, pose: null, verifyStatus: 'unverified', rejectReason: null,
       premium: false, premiumRequest: false, hidePhoto: false, acceptTermsAt: now(), createdAt: now()
     };
@@ -472,9 +545,31 @@ async function handleApi(req, res, url) {
 
   if (p === '/api/profile' && method === 'POST') {
     if (!user) return sendJson(res, 401, { error: 'Please log in.' });
+    // Email is LOCKED to the account: it is the login + verification identity
+    // and can never be changed here (server-enforced, not just disabled UI).
+    if (body.email !== undefined && String(body.email).trim().toLowerCase() !== user.email) {
+      return sendJson(res, 400, { error: 'Your email is locked and cannot be changed. Contact support@kujilimasthu.com if you need help.' });
+    }
+    if (body.name !== undefined) {
+      const nm = String(body.name).trim().slice(0, 60);
+      if (!nm) return sendJson(res, 400, { error: 'Name cannot be empty.' });
+      user.name = nm;
+    }
+    if (body.age !== undefined) {
+      const ageNum = Number(body.age);
+      if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 99) {
+        return sendJson(res, 400, { error: 'Age must be between 18 and 99 (18+ only).' });
+      }
+      user.age = ageNum;
+    }
     if (body.city !== undefined) user.city = String(body.city).trim().slice(0, 60);
     if (body.bio !== undefined) user.bio = String(body.bio).trim().slice(0, 300);
-    if (Array.isArray(body.interests)) user.interests = body.interests.map(String).slice(0, 10);
+    if (body.interests !== undefined) user.interests = cleanInterests(body.interests);
+    if (body.prompts !== undefined) user.prompts = cleanPrompts(body.prompts);
+    if (body.lookingFor !== undefined) {
+      user.lookingFor = LOOKING_FOR.includes(body.lookingFor) ? body.lookingFor : '';
+    }
+    if (body.lifestyle !== undefined) user.lifestyle = cleanLifestyle(body.lifestyle);
     if (['woman', 'man', 'everyone'].includes(body.seeking)) user.seeking = body.seeking;
     if (body.hidePhoto !== undefined) {
       if (typeof body.hidePhoto !== 'boolean') return sendJson(res, 400, { error: 'hidePhoto must be true or false.' });
@@ -620,6 +715,38 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { ok: true });
   }
 
+  // ----- delete account request -----
+  // No email-sending infra yet: the request is recorded server-side for the
+  // admin queue, and the member also gets a ready mailto: draft to support.
+  if (p === '/api/account/delete-request' && method === 'POST') {
+    if (!user) return sendJson(res, 401, { error: 'Please log in.' });
+    if (body.confirm !== true) {
+      return sendJson(res, 400, { error: 'Please confirm you really want to delete your account.' });
+    }
+    let r = pendingDeletion(user.id);
+    if (!r) {
+      r = { id: id(), userId: user.id, requestedAt: now(), status: 'pending' };
+      db.deletionRequests.push(r);
+      user.deletionDeclinedAt = null;
+      saveDb();
+    }
+    const subject = 'Delete my Kujilimasthu account';
+    const text = `Hello Kujilimasthu team,\n\nPlease delete my account.\nName: ${user.name}\nRegistered email: ${user.email}\n\nI understand my profile, matches and chats will be removed.`;
+    return sendJson(res, 200, {
+      ok: true,
+      deletionRequest: { id: r.id, status: r.status, requestedAt: r.requestedAt },
+      supportEmail: SUPPORT_EMAIL,
+      mailto: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`,
+      message: 'Delete request received. Our team will review it in Admin and accept or decline it. You can also email support@kujilimasthu.com from your registered email. You may cancel this request anytime before it is accepted.'
+    });
+  }
+  if (p === '/api/account/delete-request/cancel' && method === 'POST') {
+    if (!user) return sendJson(res, 401, { error: 'Please log in.' });
+    const r = pendingDeletion(user.id);
+    if (r) { r.status = 'cancelled'; r.cancelledAt = now(); saveDb(); }
+    return sendJson(res, 200, { ok: true, message: 'Delete request cancelled. Your account stays active.' });
+  }
+
   // ----- premium -----
   if (p === '/api/premium/config' && method === 'GET') {
     return sendJson(res, 200, {
@@ -726,6 +853,45 @@ async function handleApi(req, res, url) {
       // Code returned once to authenticated admin only; never stored in plain text.
       return sendJson(res, 200, { ok: true, userId: u.id, name: u.name, email: u.email, code, expiresAt: r.expiresAt });
     }
+    if (p === '/api/admin/deletion-requests' && method === 'GET') {
+      const requests = db.deletionRequests
+        .filter((r) => r.status === 'pending')
+        .sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt))
+        .map((r) => {
+          const u = findUser(r.userId) || {};
+          return { id: r.id, userId: r.userId, name: u.name || '', email: u.email || '',
+            age: u.age || null, gender: u.gender || '', city: u.city || '',
+            photo: u.photo || null, verifyStatus: u.verifyStatus || '',
+            requestedAt: r.requestedAt, status: r.status };
+        });
+      return sendJson(res, 200, { requests });
+    }
+    if (p === '/api/admin/deletion-request' && method === 'POST') {
+      const r = db.deletionRequests.find((x) => x.id === body.requestId && x.status === 'pending') ||
+        db.deletionRequests.find((x) => x.userId === body.userId && x.status === 'pending');
+      if (!r) return sendJson(res, 404, { error: 'Deletion request not found.' });
+      const u = findUser(r.userId);
+      if (body.decision === 'decline') {
+        r.status = 'declined'; r.decidedAt = now();
+        if (u) u.deletionDeclinedAt = now();
+        saveDb();
+        return sendJson(res, 200, { ok: true, decision: 'decline', userId: r.userId });
+      }
+      if (body.decision !== 'accept') return sendJson(res, 400, { error: 'Decision must be accept or decline.' });
+      // Accept: delete account + sessions + likes/matches/messages (+ blocks,
+      // reports, resets, requests). Backup files are never touched here.
+      const uid = r.userId;
+      db.users = db.users.filter((x) => x.id !== uid);
+      db.swipes = db.swipes.filter((x) => x.from !== uid && x.to !== uid);
+      db.messages = db.messages.filter((m) => m.from !== uid && m.to !== uid);
+      db.blocks = db.blocks.filter((x) => x.blocker !== uid && x.blocked !== uid);
+      db.reports = db.reports.filter((x) => x.reporter !== uid && x.reported !== uid);
+      db.passwordResets = db.passwordResets.filter((x) => x.userId !== uid);
+      db.deletionRequests = db.deletionRequests.filter((x) => x.userId !== uid);
+      for (const t of Object.keys(db.sessions)) if (db.sessions[t] === uid) delete db.sessions[t];
+      saveDb();
+      return sendJson(res, 200, { ok: true, decision: 'accept', userId: uid });
+    }
     if (p === '/api/admin/reports' && method === 'GET') {
       const reports = db.reports.map((r) => Object.assign({}, r, {
         reporterName: (findUser(r.reporter) || {}).name || r.reporter,
@@ -740,6 +906,9 @@ async function handleApi(req, res, url) {
       db.swipes = db.swipes.filter((s) => s.from !== u.id && s.to !== u.id);
       db.messages = db.messages.filter((m) => m.from !== u.id && m.to !== u.id);
       db.passwordResets = db.passwordResets.filter((r) => r.userId !== u.id);
+      db.blocks = db.blocks.filter((x) => x.blocker !== u.id && x.blocked !== u.id);
+      db.reports = db.reports.filter((x) => x.reporter !== u.id && x.reported !== u.id);
+      db.deletionRequests = db.deletionRequests.filter((x) => x.userId !== u.id);
       for (const t of Object.keys(db.sessions)) if (db.sessions[t] === u.id) delete db.sessions[t];
       saveDb();
       return sendJson(res, 200, { ok: true });
