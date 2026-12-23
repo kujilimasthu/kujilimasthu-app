@@ -168,7 +168,7 @@ function premiumFreeForGirls(u) {
 function effectivePremium(u) {
   return !!u.premium || premiumFreeForGirls(u);
 }
-const PREMIUM_REQUIRED_MSG = 'Premium required. One-time ₹49 unlocks everything: like, see who liked you and chat. No monthly charge, no separate charges. Women get Premium FREE.';
+const PREMIUM_REQUIRED_MSG = 'Premium required. Free members can view, pass and chat with matches. One-time ₹49 Premium unlocks like, super-like and seeing who liked you. No monthly charge. Women get Premium FREE.';
 function requirePremium(res, user) {
   if (effectivePremium(user)) return true;
   sendJson(res, 403, { error: PREMIUM_REQUIRED_MSG, premiumRequired: true });
@@ -379,10 +379,10 @@ const LEGAL = {
   terms: ['Terms of Service', `
 <p><strong>Kujilimasthu</strong> (kujilimasthu.com) — “No Fake, Only Real Love” — is an online dating platform for adults.</p>
 <h2>1. 18+ only</h2><p>You must be at least 18 years old to create an account. Accounts of minors will be removed.</p>
-<h2>2. Real profiles only</h2><p>Fake profiles are banned. Your profile photo must be a clear, recent photo of you alone. Cartoons, AI faces, screenshots, stock or celebrity photos, and group photos are not accepted. Every member must complete selfie verification: a profile photo plus a live selfie in a random pose we give you. Our team checks both photos by hand; only approved members can view profiles or appear to others; liking and chatting also need Premium (free for approved women members — see section 5). Changing your profile photo requires re-verification.</p>
+<h2>2. Real profiles only</h2><p>Fake profiles are banned. Your profile photo must be a clear, recent photo of you alone. Cartoons, AI faces, screenshots, stock or celebrity photos, and group photos are not accepted. Every member must complete selfie verification: a profile photo plus a live selfie in a random pose we give you. Our team checks both photos by hand; only approved members can view profiles or appear to others; free members can chat with their matches, while liking needs Premium (free for approved women members — see section 5). Changing your profile photo requires re-verification.</p>
 <h2>3. Community rules</h2><p>No harassment, hate speech, threats, spam, scams, solicitation, or sexually explicit content involving anyone who has not consented. Do not ask other members for money. We may warn, suspend, or permanently remove accounts that break these rules, with or without notice.</p>
 <h2>4. Safety</h2><p>You are responsible for your interactions. Meet in public places, tell a friend, and never share financial details. Use Report and Block in the app for any member who makes you uncomfortable.</p>
-<h2>5. Free and Premium</h2><p>Joining and verification are free. Free members can view profiles and pass, but cannot like, see who liked them, or chat. <strong>Kujilimasthu Premium is a one-time payment of ₹49</strong> — not monthly, with no auto-renewal and no separate charges for photos, requests or chat. Premium unlocks everything: like and super-like, see who liked you, chat with your matches, and unlimited swipes. <strong>Women members get Premium free</strong> automatically once their verification is approved. Premium does not guarantee matches. See the Refund &amp; Cancellation Policy.</p>
+<h2>5. Free and Premium</h2><p>Joining and verification are free. Free members can view profiles, pass, and <strong>chat with their matches</strong>, but cannot like or see who liked them. <strong>Kujilimasthu Premium is a one-time payment of ₹49</strong> — not monthly, with no auto-renewal and no separate charges for photos or requests. Premium unlocks like and super-like, seeing who liked you, and unlimited swipes. <strong>Women members get Premium free</strong> automatically once their verification is approved. Premium does not guarantee matches. See the Refund &amp; Cancellation Policy.</p>
 <h2>6. Your content</h2><p>You keep ownership of your photos and messages and give us permission to display them inside the service so it can work. Verification selfies are private, are never shown on your profile, and are visible only to our verification team.</p>
 <h2>7. Liability</h2><p>The service is provided “as is”. To the extent permitted by Indian law, we are not liable for the conduct of members or for indirect losses.</p>
 <h2>8. Law</h2><p>These terms are governed by the laws of India. Questions: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`],
@@ -395,7 +395,7 @@ const LEGAL = {
 <h2>Security</h2><p>Passwords are stored hashed, never in plain text. Verification selfies are restricted to the verification team. No system is perfectly secure; report concerns to us immediately.</p>
 <h2>Children</h2><p>The service is strictly 18+. We do not knowingly collect data from minors.</p>`],
   refund: ['Refund & Cancellation Policy', `
-<p><strong>Kujilimasthu Premium is a one-time payment of ₹49.</strong> It is not a subscription: there is no monthly charge and no auto-renewal, and there are no separate charges for seeing photos, sending requests, seeing who liked you, or chatting. Women members get Premium free automatically once verified, so they never need to pay.</p>
+<p><strong>Kujilimasthu Premium is a one-time payment of ₹49.</strong> It is not a subscription: there is no monthly charge and no auto-renewal, and there are no separate charges for seeing photos, sending requests, or seeing who liked you, and chat with matches is free for everyone. Women members get Premium free automatically once verified, so they never need to pay.</p>
 <h2>Cancellation</h2><p>Because Premium is one-time, there is no subscription to cancel and nothing will be charged again. If you want Premium removed from your account, write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> and we will remove it; removing Premium does not by itself create a refund.</p>
 <h2>Refunds</h2><p>If you paid but Premium was not activated, or you paid twice by mistake, write to us within 7 days and we will refund the extra or unactivated amount to the original payment method within 7–10 business days after verification. Refunds are not given after Premium has been activated and used, for lack of matches, or for accounts removed for breaking our Terms.</p>
 <h2>Contact</h2><p><a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>`],
@@ -662,10 +662,7 @@ async function handleApi(req, res, url) {
     if (!other || !isMatch(user.id, other.id) || isBlockedEither(user.id, other.id)) {
       return sendJson(res, 403, { error: 'You can only chat with your matches.' });
     }
-    // Chat (reading and sending) is Premium. Existing matches are kept for
-    // free members — the match still shows in /api/matches — but opening or
-    // sending chat needs Premium (one-time ₹49, free for approved women).
-    if (!requirePremium(res, user)) return;
+    // Chat with matches is FREE for all approved members (reading + sending).
     if (method === 'GET') {
       const messages = db.messages.filter((m) =>
         (m.from === user.id && m.to === other.id) || (m.from === other.id && m.to === user.id));
@@ -757,7 +754,7 @@ async function handleApi(req, res, url) {
         id: UPI_ID, amount: 49, payLink: UPI_PAY_LINK, qr: '/upi-qr.svg',
         supportEmail: SUPPORT_EMAIL
       },
-      note: `Premium is one-time ₹49 (no monthly or auto-renew charge, no separate charges for photo, requests or chat; women get Premium FREE). Pay ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL}, then request Premium. Our team will verify and activate it.`
+      note: `Premium is one-time ₹49 (no monthly or auto-renew charge; chat with matches is free for everyone; women get Premium FREE). Pay ₹49 by UPI to ${UPI_ID}, email the payment screenshot to ${SUPPORT_EMAIL}, then request Premium. Our team will verify and activate it.`
     });
   }
   if (p === '/api/premium/request' && method === 'POST') {

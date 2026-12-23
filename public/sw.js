@@ -1,5 +1,5 @@
-const CACHE = 'kujilimasthu-v7';
-const SHELL = ['/', '/logo.webp', '/hero.webp', '/manifest.webmanifest'];
+const CACHE = 'kujilimasthu-v8';
+const SHELL = ['/', '/logo.webp', '/hero.jpg', '/photo-cafe.jpg', '/photo-date.jpg', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

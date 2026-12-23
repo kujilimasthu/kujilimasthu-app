@@ -237,6 +237,41 @@ table.lp-compare .no{color:var(--muted);font-weight:800}
 .meta-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .prompt-slot{border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;background:#fff}
 .modal .box{text-align:left}.modal .box .center{text-align:center}
+
+/* ---- uniform brand design system (2026-12-23 revision) ---- */
+:root{--s1:8px;--s2:16px;--s3:24px;--s4:32px;--r:24px;--r-sm:16px}
+body{font-size:16px;line-height:1.55}
+#app{padding-left:20px;padding-right:20px}
+h1{font-size:30px;margin:20px 0 12px}h2{font-size:22px;margin:0 0 10px}h3{font-size:18px}
+.card,.lp-card,.lp-best-item,.ex-card,.plan-card,.like-card{border-radius:var(--r);padding:24px}
+.btn,.lp-btn{min-height:52px;border-radius:var(--r-sm);font-size:16px}
+input,select,textarea{min-height:52px;border-radius:var(--r-sm);padding:14px 16px}
+.topbar,.lp-head{gap:12px}.logo-std,.lp-head img,.topbar img{width:44px;height:44px;border-radius:13px}
+.lp-sec{padding:48px 0 12px}.lp-sub2{margin-bottom:28px;font-size:16px}
+.lp-grid,.lp-best,.lp-examples{gap:18px}
+.row{border-radius:20px;padding:14px 16px}.bottomnav button{padding:12px 0 10px}
+.swipecard{border-radius:28px}.swipecard .info{padding:22px}
+.modal .box{border-radius:28px;padding:28px}
+.price-grid{display:grid;grid-template-columns:1fr;gap:20px;max-width:860px;margin:0 auto;align-items:stretch}
+@media(min-width:720px){.price-grid{grid-template-columns:1fr 1.08fr}}
+.price-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:28px;padding:32px 28px;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column}
+.price-card.premium{border:2px solid var(--pink);background:linear-gradient(165deg,#ffffff 40%,#fff0f4);box-shadow:0 24px 55px rgba(216,27,96,.18)}
+.pc-badge{align-self:flex-start;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;background:var(--card2);color:var(--pink-dark);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.pc-badge.gold{background:var(--pink);color:#fff;border-color:var(--pink)}
+.pc-crown{position:absolute;top:24px;right:24px;width:52px;height:52px;border-radius:16px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.pc-crown svg{width:28px;height:28px}
+.price-card h3{font-size:24px;margin:18px 0 4px}
+.pc-price{font-size:48px;font-weight:900;letter-spacing:-1px;color:var(--text);line-height:1.05}
+.price-card.premium .pc-price{color:var(--pink-dark)}
+.pc-price small{font-size:16px;color:var(--muted);font-weight:700}
+.pc-women{display:inline-block;margin-top:10px;background:#e9f7ef;border:1px solid #b5e0c6;color:#145c37;font-weight:800;border-radius:999px;padding:7px 13px;font-size:14px}
+.pc-sub{color:var(--muted);margin:10px 0 4px}
+.pc-feats{list-style:none;padding:0;margin:16px 0 22px;flex:1}
+.pc-feats li{display:flex;gap:11px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:15.5px}
+.pc-feats li.off{color:var(--muted)}
+.pc-yes{flex:none;width:24px;height:24px;border-radius:50%;background:#e9f7ef;color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.pc-no{flex:none;width:24px;text-align:center;font-size:14px}
+.pc-cta{width:100%;margin-top:auto}
 </style>
 </head>
 <body>
@@ -416,16 +451,16 @@ function renderLanding() {
     <div>
       <span class="lp-eyebrow">No Fake, Only Real Love</span>
       <h1>Real people.<br><span class="grad">Real love.</span><br>No fake profiles.</h1>
-      <p class="lp-lead">Every Kujilimasthu member proves they are real with a selfie verification, checked by hand by our team, before they can view profiles, like or chat. 18+ only.</p>
+      <p class="lp-lead">Every Kujilimasthu member proves they are real with a selfie verification, checked by hand by our team, before they can view profiles, like or chat. Free members can chat with their matches. 18+ only.</p>
       <div class="lp-ctas">
         <button class="lp-btn" onclick="setTab('create')">Register Now</button>
         <button class="lp-btn ghost" onclick="setTab('login')">Login</button>
       </div>
-      <p class="lp-note">Free to join &amp; view profiles · Premium one-time ₹49 · Women: Premium FREE · 18+ only</p>
+      <p class="lp-note">Free to join, view profiles &amp; chat with matches · Premium one-time ₹49 · Women: Premium FREE · 18+ only</p>
     </div>
     <div class="lp-visual">
       <div class="lp-photo-card">
-        <img src="/hero.webp" alt="A happy couple talking over coffee at a cafe" width="960" height="640" fetchpriority="high">
+        <img src="/hero.jpg" alt="Real photograph of an Indian couple laughing over coffee at an outdoor cafe" width="1200" height="800" fetchpriority="high">
         <div class="lp-photo-brand">
           <img src="/logo.webp" alt="Kujilimasthu Infinity Hearts logo">
           <div><div class="wm">kujili<span>masthu</span></div>
@@ -434,7 +469,7 @@ function renderLanding() {
       </div>
       <div class="lp-float">${IC_SHIELD}<span><strong>Selfie-verified only</strong><br>Only approved, verified members appear in Discover.</span></div>
       <div class="lp-float">${IC_EYEOFF}<span><strong>Photo hide for women</strong><br>Only people you match with can see your photo.</span></div>
-      <div class="lp-float">${IC_STAR}<span><strong>Premium FREE for women</strong><br>For everyone else: one-time ₹49 unlocks everything. No monthly charge.</span></div>
+      <div class="lp-float">${IC_STAR}<span><strong>Premium FREE for women</strong><br>For everyone else: one-time ₹49 unlocks like &amp; who liked you. Chat with matches is free.</span></div>
     </div>
   </section>
 
@@ -447,17 +482,17 @@ function renderLanding() {
       <div class="lp-card"><div class="lp-stepn">2</div><h3>Verify with a pose selfie</h3>
         <p>Upload one clear real photo of you. We give you a random pose — copy it in a fresh live selfie. Our team compares both photos by hand: same face + correct pose = approved. Your selfie stays private and is never shown on your profile.</p></div>
       <div class="lp-card"><div class="lp-stepn">3</div><h3>Get approved, then meet</h3>
-        <p>Approved members get the verified badge and can view verified profiles free. To like someone, see who liked you and chat, you need Premium — one-time ₹49 for men, FREE for women. If you like each other, it is a match and chat opens.</p></div>
+        <p>Approved members get the verified badge and can view verified profiles free. Chat with your matches is <strong>free for everyone</strong>. To like someone and see who liked you, you need Premium — one-time ₹49 for men, FREE for women.</p></div>
     </div>
   </section>
 
 
   <section class="lp-sec">
     <h2>See how profiles look</h2>
-    <p class="lp-sub2">Example cards only, to show the format. Real members appear inside the app after selfie verification and manual approval — no fake profiles, ever.</p>
+    <p class="lp-sub2">Example cards only, to show the format, with real stock photographs (not members, not AI). Real members appear inside the app after selfie verification and manual approval — no fake profiles, ever.</p>
     <div class="lp-examples">
       <article class="ex-card">
-        <div class="ex-media"><img src="/hero.webp" alt="Illustrative photo of a couple talking over coffee" loading="lazy" style="object-position:28% 30%"></div>
+        <div class="ex-media"><img src="/photo-cafe.jpg" alt="Real photograph of a couple talking at a cafe" loading="lazy"></div>
         <div class="ex-body">
           <span class="ex-label">Example profile</span>
           <h3>Verified profile ${verifiedPill()}</h3>
@@ -477,13 +512,13 @@ function renderLanding() {
         </div>
       </article>
       <article class="ex-card">
-        <div class="ex-media"><img src="/hero.webp" alt="Illustrative photo of a couple smiling together" loading="lazy" style="object-position:74% 30%"><div class="ex-chat" aria-hidden="true" style="position:absolute;left:14px;right:14px;bottom:14px;height:auto;padding:12px;border-radius:18px;background:rgba(255,255,255,.94)"><div class="bubble">Hello! Nice to meet you.</div><div class="bubble mine">Hello! You seem real and kind.</div></div></div>
+        <div class="ex-media"><img src="/photo-date.jpg" alt="Real photograph of a couple smiling together at a cafe" loading="lazy"><div class="ex-chat" aria-hidden="true" style="position:absolute;left:14px;right:14px;bottom:14px;height:auto;padding:12px;border-radius:18px;background:rgba(255,255,255,.94)"><div class="bubble">Hello! Nice to meet you.</div><div class="bubble mine">Hello! You seem real and kind.</div></div></div>
         <div class="ex-body">
           <span class="ex-label">Example profile</span>
           <h3>Match, then chat</h3>
           <div class="ex-meta">Chat opens only after a mutual match</div>
           <div class="chips"><span class="chip">Like</span><span class="chip">Match</span><span class="chip">Chat</span></div>
-          <p class="ex-note">Premium unlocks like, who liked you and chat — ₹49 one-time. Women pay ₹0.</p>
+          <p class="ex-note">Chat with matches is free. Premium unlocks like &amp; who liked you — ₹49 one-time. Women pay ₹0.</p>
         </div>
       </article>
     </div>
@@ -491,18 +526,40 @@ function renderLanding() {
 
   <section class="lp-sec">
     <h2>Free vs Premium — everything, clearly</h2>
-    <p class="lp-sub2">Other dating apps charge money for every feature — money to see photos, money to see requests, money to chat. Not here: <strong>one-time ₹49, everything unlocked.</strong> No separate charges. No monthly charge. No auto-renewal.</p>
-    <div class="lp-compare-wrap"><table class="lp-compare">
-      <tr><th></th><th>Free</th><th class="prem">Premium<br><small>₹49 one-time<br>Women: FREE</small></th></tr>
-      <tr><td>Join &amp; selfie verification</td><td><span class="yes">Free</span></td><td><span class="yes">Free</span></td></tr>
-      <tr><td>View profiles &amp; photos</td><td><span class="yes">Yes</span><br><small>(photo-hide: matches only)</small></td><td><span class="yes">Yes</span></td></tr>
-      <tr><td>Pass / next profile</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
-      <tr><td>Like / super-like (send request)</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td></tr>
-      <tr><td>See who liked you</td><td><span class="no">Count only</span></td><td><span class="yes">Full profiles</span></td></tr>
-      <tr><td>Chat with your matches</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td></tr>
-      <tr><td>Unlimited swipes</td><td><span class="no">View &amp; pass only</span></td><td><span class="yes">Unlimited</span></td></tr>
-      <tr><td>Price</td><td><strong>₹0</strong></td><td><strong>₹49 one-time</strong> — pay once, everything free after that. <strong>Women pay ₹0.</strong></td></tr>
-    </table></div>
+    <p class="lp-sub2">Other dating apps charge money for every feature. Here, <strong>chat with your matches is free</strong>, and <strong>one-time ₹49</strong> unlocks like &amp; who liked you. No separate charges. No monthly charge. No auto-renewal.</p>
+    <div class="price-grid">
+      <article class="price-card free">
+        <div class="pc-badge">Free forever</div>
+        <h3>Free</h3>
+        <div class="pc-price">₹0</div>
+        <p class="pc-sub">Start real, pay nothing.</p>
+        <ul class="pc-feats">
+          <li><span class="pc-yes">✓</span>Join &amp; selfie verification</li>
+          <li><span class="pc-yes">✓</span>View verified profiles &amp; photos</li>
+          <li><span class="pc-yes">✓</span>Pass / next profile</li>
+          <li><span class="pc-yes">✓</span><strong>Chat with your matches</strong></li>
+          <li class="off"><span class="pc-no">🔒</span>Like / super-like</li>
+          <li class="off"><span class="pc-no">🔒</span>See who liked you (count only)</li>
+        </ul>
+        <button class="lp-btn ghost pc-cta" onclick="setTab('create')">Join free</button>
+      </article>
+      <article class="price-card premium">
+        <div class="pc-badge gold">★ Most loved</div>
+        <div class="pc-crown">${IC_CROWN}</div>
+        <h3>Premium</h3>
+        <div class="pc-price">₹49 <small>one-time</small></div>
+        <div class="pc-women">Women pay ₹0 — Premium FREE</div>
+        <p class="pc-sub">Pay once. No monthly charge. No auto-renewal.</p>
+        <ul class="pc-feats">
+          <li><span class="pc-yes">✓</span>Everything in Free, including match chat</li>
+          <li><span class="pc-yes">✓</span><strong>Like &amp; super-like</strong> (send requests)</li>
+          <li><span class="pc-yes">✓</span><strong>See who liked you</strong> — full profiles</li>
+          <li><span class="pc-yes">✓</span>Unlimited swipes</li>
+          <li><span class="pc-yes">✓</span>No separate charges, ever</li>
+        </ul>
+        <button class="lp-btn pc-cta" onclick="setTab('create')">Get Premium</button>
+      </article>
+    </div>
     <p class="lp-note" style="text-align:center;margin-top:14px">18+ only · Selfie verification compulsory · Every profile manually approved · Women can hide their photo from non-matches.</p>
   </section>
 
@@ -511,7 +568,7 @@ function renderLanding() {
     <p class="lp-sub2">Everything other apps promise, we actually check.</p>
     <div class="lp-best">
       <div class="lp-best-item">${IC_CAMERA}<div><strong>Selfie verification compulsory</strong>
-        <span>Nobody views profiles, likes or chats until a random-pose live selfie proves they are real.</span></div></div>
+        <span>Nobody views profiles, likes or chats with matches until a random-pose live selfie proves they are real.</span></div></div>
       <div class="lp-best-item">${IC_CHECK}<div><strong>Every profile manually approved</strong>
         <span>Our team checks every photo by hand before a member appears in Discover.</span></div></div>
       <div class="lp-best-item">${IC_BAN}<div><strong>No fake photos</strong>
@@ -519,13 +576,13 @@ function renderLanding() {
       <div class="lp-best-item">${IC_EYEOFF}<div><strong>Photo hide for women</strong>
         <span>Women can hide their photo from everyone except their matches — your photo, your control.</span></div></div>
       <div class="lp-best-item">${IC_STAR}<div><strong>Premium FREE for women</strong>
-        <span>Like, see who liked you and chat — free for women, automatically active after verification approval. No payment, no waiting.</span></div></div>
+        <span>Like and see who liked you — free for women (chat with matches is free for everyone), automatically active after verification approval. No payment, no waiting.</span></div></div>
       <div class="lp-best-item">${IC_LOCK}<div><strong>Selfie &amp; email stay private</strong>
         <span>Your verification selfie is never on your profile, and your email is never shown to members.</span></div></div>
       <div class="lp-best-item">${IC_CHAT}<div><strong>Report &amp; block</strong>
         <span>Report any profile to our team, or block in one tap — they disappear and cannot contact you.</span></div></div>
       <div class="lp-best-item">${IC_HEART}<div><strong>One-time ₹49, everything unlocked</strong>
-        <span>Other apps charge for every feature. Here one payment unlocks like, who liked you, chat and unlimited swipes — no separate charges, no monthly charge, no auto-renewal.</span></div></div>
+        <span>Other apps charge for every feature. Here one payment unlocks like, who liked you and unlimited swipes — chat with matches is already free — no separate charges, no monthly charge, no auto-renewal.</span></div></div>
       <div class="lp-best-item">${IC_SHIELD}<div><strong>18+ only, adults only</strong>
         <span>Every member confirms they are 18 or older when they register.</span></div></div>
       <div class="lp-best-item">${IC_MAIL}<div><strong>Works on iPhone &amp; Android</strong>
@@ -541,7 +598,7 @@ function renderLanding() {
         <div class="lp-card"><div class="lp-ic">${IC_EYEOFF}</div><h3>Hide my photo</h3>
           <p>Turn on <strong>Hide my photo</strong> in your profile and only people you match with can see your photo. Everyone else sees a hidden placeholder — your real photo is never sent to them.</p></div>
         <div class="lp-card"><div class="lp-ic">${IC_STAR}</div><h3>Premium FREE for women</h3>
-          <p>Women get Premium FREE — like, see who liked you and chat, everything unlocked. It switches on automatically when your verification is approved. No payment, no waiting for activation.</p></div>
+          <p>Women get Premium FREE — like and see who liked you, everything unlocked. Chat with matches is free for everyone. It switches on automatically when your verification is approved. No payment, no waiting for activation.</p></div>
         <div class="lp-card"><div class="lp-ic">${IC_LOCK}</div><h3>Private by design</h3>
           <p>Your verification selfie is never shown on your profile, and your email is never shown to other members.</p></div>
       </div>
@@ -550,13 +607,13 @@ function renderLanding() {
 
   <section class="lp-sec">
     <h2>Premium — ₹49 one-time</h2>
-    <p class="lp-sub2">Pay once. Everything unlocked. Free plan lets you view profiles and pass only — liking, seeing who liked you and chatting are Premium. Women get Premium FREE.</p>
+    <p class="lp-sub2">Pay once. Free plan: view profiles, pass and <strong>chat with your matches</strong>. Premium adds like, super-like and seeing who liked you. Women get Premium FREE.</p>
     <div class="lp-card lp-price-card">
       <div class="price">₹49<small> one-time</small></div>
       <ul class="tick">
         <li>Like &amp; super-like (send requests)</li>
         <li>See exactly who liked you</li>
-        <li>Chat with your matches</li>
+        <li>Chat with matches is free for everyone — Premium adds like &amp; who liked you</li>
         <li>Unlimited swipes</li>
         <li>No separate charges for photo, request or chat</li>
         <li>No monthly charge. No auto-renewal. Ever.</li>
@@ -583,7 +640,7 @@ function renderLanding() {
     <h2>Questions, answered honestly</h2>
     <p class="lp-sub2"></p>
     <details class="lp-faq"><summary>Is it free to join?</summary>
-      <p>Joining, selfie verification and viewing profiles are free. Free members can view profiles and pass, but cannot like, see who liked them (count only), or chat. Premium is a <strong>one-time ₹49</strong> that unlocks everything — and it is <strong>FREE for women</strong>.</p></details>
+      <p>Joining, selfie verification and viewing profiles are free. Free members can view profiles, pass, and <strong>chat with their matches</strong>, but cannot like or see who liked them (count only). Premium is a <strong>one-time ₹49</strong> — and it is <strong>FREE for women</strong>.</p></details>
     <details class="lp-faq"><summary>Why is selfie verification compulsory?</summary>
       <p>So nobody can use a fake, stolen or AI photo. You copy a random pose in a fresh selfie, our team compares it with your profile photo, and only then are you approved. Approval is manual, so it can take some time.</p></details>
     <details class="lp-faq"><summary>Who can see my photo?</summary>
@@ -591,9 +648,9 @@ function renderLanding() {
     <details class="lp-faq"><summary>How do I pay for Premium?</summary>
       <p>Inside the app, by UPI (GPay / PhonePe / Paytm): scan the QR code or tap the pay button and pay the <strong>one-time ₹49</strong>, email the payment screenshot to support@kujilimasthu.com from your registered email, then tap “I have paid — request Premium”. Our team verifies the payment and activates Premium. There is no monthly charge and no auto-renewal. Women get Premium FREE automatically after verification — no payment needed.</p></details>
     <details class="lp-faq"><summary>Is Premium monthly? Will you charge again?</summary>
-      <p>No. Premium is <strong>₹49 one-time</strong>. Pay once and everything stays unlocked — like, see who liked you, chat, unlimited swipes. No monthly charge, no auto-renewal, and no separate charges for photo, request or chat. Women get Premium FREE.</p></details>
+      <p>No. Premium is <strong>₹49 one-time</strong>. Pay once and like, see who liked you and unlimited swipes stay unlocked. Chat with matches is free for everyone. No monthly charge, no auto-renewal. Women get Premium FREE.</p></details>
     <details class="lp-faq"><summary>What can I do without Premium?</summary>
-      <p>You can join free, complete selfie verification, view verified profiles and photos, and pass to the next profile. Liking, seeing who liked you and chatting need Premium (one-time ₹49, FREE for women).</p></details>
+      <p>You can join free, complete selfie verification, view verified profiles and photos, pass to the next profile, and chat with your matches. Liking and seeing who liked you need Premium (one-time ₹49, FREE for women).</p></details>
     <details class="lp-faq"><summary>Who can join Kujilimasthu?</summary>
       <p>Adults only — you must be 18 or older, and confirm it when you register. Kujilimasthu is for real, respectful people looking for a real connection.</p></details>
   </section>
@@ -623,7 +680,7 @@ function renderAuth(error, ok) {
     <img src="/logo.webp" alt="Kujilimasthu Infinity Hearts logo">
     <div class="wordmark">kujili<span>masthu</span></div>
     <div class="tagline">No Fake, Only Real Love</div>
-    <p class="sub">100% selfie-verified profiles. Every member proves they are real before viewing profiles, liking or chatting — our team checks every photo by hand. Free: view profiles. Premium one-time ₹49 (FREE for women): like, who liked you &amp; chat.</p>
+    <p class="sub">100% selfie-verified profiles. Every member proves they are real before viewing profiles, liking or chatting with matches — our team checks every photo by hand. Free: view profiles &amp; chat with matches. Premium one-time ₹49 (FREE for women): like &amp; who liked you.</p>
     <div class="badges"><span class="badge">Selfie verified</span><span class="badge">No fake profiles</span><span class="badge">18+ only</span><span class="badge">Premium ₹49 one-time · Women FREE</span></div>
   </div>
   <div class="tabs">
@@ -756,7 +813,7 @@ function renderVerify(error, ok) {
   <p class="sub">Fake photos are not accepted. Like the big dating apps, everyone on Kujilimasthu proves they are real before viewing profiles, liking or chatting. Our team checks every photo by hand.</p>
   ${errBox(error)}${ok ? `<div class="okmsg">${esc(ok)}</div>` : ''}
   ${pending ? `<div class="card"><h2>⏳ Verification pending</h2>
-    <p class="sub">Your profile photo and pose selfie are with our team. Approved = verified badge, then you can view profiles free. Like, who liked you &amp; chat need Premium — one-time ₹49, FREE for women (automatic after approval). This usually takes a few hours.</p>
+    <p class="sub">Your profile photo and pose selfie are with our team. Approved = verified badge, then you can view profiles and chat with matches free. Like &amp; who liked you need Premium — one-time ₹49, FREE for women (automatic after approval). This usually takes a few hours.</p>
     <div class="grid2">
       <figure><img src="${me.photo||''}" alt="Your profile photo"><figcaption>Profile photo</figcaption></figure>
       <figure><img src="${me.selfie||''}" alt="Your verification selfie"><figcaption>Pose selfie: ${esc(me.pose||'')}</figcaption></figure>
@@ -831,7 +888,7 @@ async function renderDiscover(error) {
 function drawCard(error) {
   const u = deck[0];
   app.innerHTML = `${topbar()}${errBox(error)}
-  ${me && !me.premium ? `<div class="freebanner"><strong>Free plan:</strong> you can view profiles and pass. Like, see who liked you &amp; chat unlock with <strong>one-time ₹49 Premium</strong> — no monthly charge. <a href="#" onclick="showPremiumGate();return false">See Premium</a></div>` : ''}
+  ${me && !me.premium ? `<div class="freebanner"><strong>Free plan:</strong> view profiles, pass &amp; chat with matches free. Like &amp; who liked you unlock with <strong>one-time ₹49 Premium</strong> — no monthly charge. <a href="#" onclick="showPremiumGate();return false">See Premium</a></div>` : ''}
   ${u ? `<div class="deckwrap"><div class="swipecard" id="swipeCard">
       ${u.photoHidden || !u.photo
         ? `<div class="hiddenph"><div class="lock">${IC_LOCK}</div><div class="ht">Photo hidden</div>
@@ -879,7 +936,7 @@ function drawCard(error) {
 window.showPremiumGate = function(msg) {
   overlay.innerHTML = `<div class="modal"><div class="box" style="text-align:left;max-height:88dvh;overflow-y:auto">
     <div style="text-align:center"><div style="display:flex;justify-content:center"><span style="display:inline-flex;width:56px;height:56px;border-radius:18px;background:var(--card2);border:1px solid var(--line);align-items:center;justify-content:center">${IC_CROWN}</span></div><h1 style="margin:8px 0">Upgrade to Premium</h1><p class="sub"><strong>Premium unlocks everything</strong></p>
-    <p class="sub">${esc(msg || 'Free plan: view profiles and pass only. Like, see who liked you and chat are Premium.')}</p></div>
+    <p class="sub">${esc(msg || 'Free plan: view, pass & chat with matches free. Like & who liked you are Premium.')}</p></div>
     ${premiumCard()}
     <button class="btn ghost" onclick="overlay.innerHTML=''">Maybe later</button>
   </div></div>`;
@@ -935,7 +992,7 @@ async function renderMatches() {
       <button class="row" onclick="openChat('${u.id}')">
         ${avatarHtml(u)}
         <span><span class="t">${esc(u.name)}, ${u.age}</span><br>
-        <span class="s">${!me.premium ? 'Chat is Premium — one-time ₹49' : u.lastMessage ? esc((u.lastMessage.mine?'You: ':'') + u.lastMessage.text) : 'Say hello'}</span></span>
+        <span class="s">${u.lastMessage ? esc((u.lastMessage.mine?'You: ':'') + u.lastMessage.text) : 'Say hello'}</span></span>
       </button>`).join('')
     : `<div class="empty"><div class="eic">${IC_CHAT}</div><h2>No matches yet</h2><p>No matches yet. Keep swiping — your person is out there.</p>
        <button class="btn" onclick="go('discover')">Discover profiles</button></div>`}
@@ -947,21 +1004,7 @@ async function renderMatches() {
 window.openChat = function(uid){ chatWith = uid; view = 'chat'; renderChat(); };
 async function renderChat() {
   clearInterval(chatTimer);
-  if (!me.premium) {
-    // Existing match is kept; opening/sending chat needs Premium.
-    app.innerHTML = `${topbar()}
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="btn ghost small" onclick="go('matches')">Matches</button>
-        <h2 style="margin:0">Chat</h2>
-      </div>
-      <div class="card" style="text-align:center">
-        <div class="eic">${IC_CHAT}</div>
-        <h2>Chat is Premium</h2>
-        <p class="sub">Your match is saved — nothing is deleted. One-time ₹49 unlocks chat, like and who liked you. No monthly charge, no separate charges. Women get Premium FREE.</p>
-        ${premiumCard()}
-      </div>${bottomNav()}`;
-    return;
-  }
+  // Chat with matches is free for all approved members.
   const load = async () => {
     try {
       const d = await api('/api/messages/' + chatWith);
@@ -1017,14 +1060,14 @@ async function renderLikes() {
     if (d.premiumRequired) {
       likedProfiles = [];
       app.innerHTML = `${head}
-      ${d.count ? `<div class="blur-preview"><img src="/hero.webp" alt="">
+      ${d.count ? `<div class="blur-preview"><img src="/hero.jpg" alt="">
         <div class="veil">${IC_LOCK}<strong style="font-size:20px">${d.count} ${d.count===1?'profile is':'profiles are'} waiting</strong>
         <span class="sub">Free plan shows the count only. Upgrade to Premium to view full details and more profiles.</span></div></div>
-        <button class="btn" onclick="showPremiumGate('Upgrade to Premium to see who liked you, view full profile details, like and chat.')">View full details</button>
+        <button class="btn" onclick="showPremiumGate('Upgrade to Premium to see who liked you, view full profile details and like. Chat with matches is already free.')">View full details</button>
         <button class="btn ghost" onclick="showPremiumGate('Upgrade to Premium to see more profiles who liked you.')">See more profiles</button>`
       : `<div class="empty"><div class="eic">${IC_HEART}</div><h2>No likes yet</h2><p>No one has liked you yet. A clear smiling photo and a warm bio help a lot.</p>
         <button class="btn" onclick="go('discover')">Discover profiles</button></div>`}
-      <div class="card"><h2>Your matches</h2><p class="sub">${matchCount ? `You have ${matchCount} ${matchCount===1?'match':'matches'}. Chat unlocks with Premium.` : 'No matches yet. When you both like each other, your match appears here.'}</p>
+      <div class="card"><h2>Your matches</h2><p class="sub">${matchCount ? `You have ${matchCount} ${matchCount===1?'match':'matches'}. You can chat with them free.` : 'No matches yet. When you both like each other, your match appears here.'}</p>
       ${matchCount ? `<button class="btn ghost" onclick="go('matches')">View matches</button>` : ''}</div>
       ${bottomNav()}`;
     } else {
@@ -1072,14 +1115,14 @@ window.shareLikedProfile = async function(i){
 const UPI_ID = 'chinnuajesh@axl';
 const UPI_PAY_LINK = 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR';
 function premiumCard() {
-  if (me.premiumFree) return `<div class="okmsg"><strong>Premium FREE for women — active.</strong> Like, see who liked you and chat — everything is unlocked. No payment needed, ever.</div>`;
-  if (me.premium) return `<div class="okmsg"><strong>Premium active.</strong> One-time ₹49 paid — like, see who liked you and chat, everything unlocked. No monthly charge.</div>`;
+  if (me.premiumFree) return `<div class="okmsg"><strong>Premium FREE for women — active.</strong> Like and see who liked you — everything is unlocked, and chat with matches is free for everyone. No payment needed, ever.</div>`;
+  if (me.premium) return `<div class="okmsg"><strong>Premium active.</strong> One-time ₹49 paid — like and see who liked you, everything unlocked. Chat with matches is free for everyone. No monthly charge.</div>`;
   return `<div class="price">₹49<small> one-time</small></div>
-  <p class="sub" style="text-align:left">Free plan: view profiles &amp; pass only. Premium unlocks everything — no separate charges for photo, request or chat, and no monthly/auto-renew charge.</p>
+  <p class="sub" style="text-align:left">Free plan: view profiles, pass &amp; chat with matches free. Premium unlocks like &amp; who liked you — no monthly/auto-renew charge.</p>
   <ul class="tick" style="text-align:left">
     <li>Like &amp; super-like (send requests)</li>
     <li>See exactly who liked you</li>
-    <li>Chat with your matches</li>
+    <li>Chat with matches is free for everyone — Premium adds like &amp; who liked you</li>
     <li>Unlimited swipes</li>
   </ul>
   ${me.premiumRequest
@@ -1118,7 +1161,7 @@ function planCard() {
     <li>${IC_CHECK}<span>View verified profiles &amp; pass</span></li>
     <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_HEART}<span>Like &amp; super-like</span></li>
     <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_EYEOFF}<span>See who liked you — full details</span></li>
-    <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_CHAT}<span>Chat with your matches</span></li>
+    <li>${IC_CHAT}<span>Chat with your matches — free for everyone</span></li>
     <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_DIAMOND}<span>Unlimited swipes</span></li>
   </ul>`;
   if (me.premiumFree) return `<div class="plan-card"><div class="plan-top"><div class="plan-ic">${IC_CROWN}</div>
@@ -1126,8 +1169,8 @@ function planCard() {
   if (me.premium) return `<div class="plan-card"><div class="plan-top"><div class="plan-ic">${IC_CROWN}</div>
     <div><div class="plan-name">Premium active</div><div class="plan-sub">Your plan: Premium · One-time ₹49 paid · No monthly charge.</div></div></div>${feats(false)}</div>`;
   return `<div class="plan-card"><div class="plan-top"><div class="plan-ic">${IC_USER}</div>
-    <div><div class="plan-name">Free plan</div><div class="plan-sub">Your plan: Free · View profiles and pass only.</div></div></div>${feats(true)}
-    <button class="btn" onclick="showPremiumGate('Upgrade to Premium — one-time ₹49 unlocks like, who liked you and chat.')">Upgrade to Premium</button>
+    <div><div class="plan-name">Free plan</div><div class="plan-sub">Your plan: Free · View, pass &amp; chat with matches free.</div></div></div>${feats(true)}
+    <button class="btn" onclick="showPremiumGate('Upgrade to Premium — one-time ₹49 unlocks like and who liked you. Chat with matches is free.')">Upgrade to Premium</button>
     <p class="hint" style="text-align:center">One-time ₹49 by UPI · No monthly charge · Women: Premium FREE</p></div>`;
 }
 

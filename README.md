@@ -16,7 +16,7 @@ so anyone can open kujilimasthu.com and join — no Muse account needed.
   safety, FAQ) — registration/login forms appear only after tapping
   Register Now / Login, with a back-to-home link. Logged-in members go
   straight into the app.
-- Account create / login (hashed passwords, 5-attempt lockout), change password in Profile, and forgot-password reset: member requests a reset, admin generates a one-time 6-digit code (30-minute expiry, hash-only storage) in `/admin` and tells the member after checking they wrote from their registered email (no email sending yet)
+- Account create / login (hashed passwords, 5-attempt lockout), reset-password only in Profile Account security, and forgot-password reset: member requests a reset, admin generates a one-time 6-digit code (30-minute expiry, hash-only storage) in `/admin` and tells the member after checking they wrote from their registered email (no email sending yet)
 - **Mandatory verification**: upload a real profile photo + a live selfie in a
   random pose → status *pending* → **admin manually approves/rejects** with a
   reason the member sees. Only approved members can view profiles or appear
@@ -166,3 +166,26 @@ npm test   # full smoke test: register → verify gate → admin approve → mat
 Design: premium white-and-pink minimal theme (white base, soft pink tints, one rose accent), Hinge-like clean cards, standard Infinity Hearts logo and inline SVG line icons (no emoji nav/actions). Profile shows current plan (Free / Premium active / Premium FREE for women) with Upgrade to Premium opening the UPI ID + QR modal. Likes tab shows count + matches; free members see a blurred preview with View full details / See more profiles leading to the same upgrade modal, premium/women see full liked profiles with View profile and Share profile (public-safe text only). Landing includes clearly-labelled example profile cards with realistic hero-photo crops (illustrative only, not members).
 
 Profile & account update (2026-12-23): Profile tab has Edit profile (name, age 18–99, city, bio, seeking, photo change still re-verifies) with the **email shown locked** (lock icon; server rejects any email-change attempt on `POST /api/profile`). Account security card at the bottom: Change password + Forgot/reset password help (request code → email support → admin 6-digit code → log out and enter code). **Hinge-style prompts** in registration (1) and Edit profile (up to 3): pick a question (“A perfect Sunday is...”, “I'm looking for...”, “Two truths and a lie...”, “My simple pleasure...”, “Together we could...”, etc.), tap an easy suggested answer or type your own; plus looking-for (serious/marriage/casual/friendship), interest chips (tap to choose + custom), and lifestyle (food, smoking, drinking, languages, education, work). Stored on the user (`prompts`, `lookingFor`, `lifestyle`), shown on deck cards, likes detail and own profile; old members without these fields load fine and see a “Complete your profile” prompt. **Delete account**: Profile danger zone → confirmation popup → `POST /api/account/delete-request` records a pending request (idempotent) and returns a ready `mailto:` draft to support@kujilimasthu.com (no email-sending infra); member sees pending state and can cancel. Admin `/admin` **Deletion requests** queue: Accept deletes the account + sessions + swipes/likes/matches/messages/blocks/reports/resets (backup files untouched), Decline keeps the account and notes the decline to the member. Service worker cache `kujilimasthu-v6`.
+
+## 2026-12-23 major revision
+
+- **Free members can chat with their matches** (read + send, server-enforced
+  match-only). Free: view, pass, match chat. Premium one-time ₹49: like /
+  super-like, see who liked you (full), unlimited swipes. Women Premium FREE.
+  Copy updated on landing (hero, how-it-works, examples, Free vs Premium
+  premium price cards, women, FAQ), in-app banners/gates/plan card, Terms
+  and Refund pages. Account security shows **Reset password only** (no
+  Change password UI).
+- **Real stock photographs, not AI** (Pexels free license, downloaded and
+  served locally — no hotlinking; example cards labelled Example profile):
+  - `public/hero.jpg` — Indian couple laughing over coffee outdoors:
+    https://images.pexels.com/photos/3794701/pexels-photo-3794701.jpeg
+  - `public/photo-cafe.jpg` — Indian couple cozy conversation:
+    https://images.pexels.com/photos/36683119/pexels-photo-36683119/free-photo-of-charming-couple-on-a-comfortable-date.jpeg
+  - `public/photo-date.jpg` — couple at a cafe in Doiwala, India:
+    https://images.pexels.com/photos/7495768/pexels-photo-7495768.jpeg
+  (Old AI `hero.webp` removed; deploy must delete it in GitHub and add the
+  three JPGs. Service worker cache `kujilimasthu-v8`.)
+- Uniform white-pink design system: spacing scale, 24px card radius, 52px
+  buttons/inputs, consistent logo size, section rhythm, premium Free vs
+  Premium cards (crown, check/lock, Women ₹0 badge).
