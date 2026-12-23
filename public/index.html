@@ -56,10 +56,10 @@ label{font-size:14px;color:var(--muted);font-weight:600}
 .swipecard{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;touch-action:none;user-select:none;box-shadow:0 20px 45px rgba(216,27,96,.13)}
 .swipecard img.ph{width:100%;height:52dvh;min-height:340px;object-fit:cover;display:block;pointer-events:none}
 .hiddenph{width:100%;height:52dvh;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:linear-gradient(165deg,#ffffff,#fce4ec);pointer-events:none}
-.hiddenph .lock{font-size:64px}
+.hiddenph .lock{display:flex}.hiddenph .lock svg{width:64px;height:64px;stroke:var(--pink)}
 .hiddenph .ht{font-size:22px;font-weight:900;color:var(--pink-dark)}
 .hiddenph .hs{color:var(--muted);line-height:1.5;max-width:300px}
-.avatarph{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--pink-soft);color:var(--pink-dark)}
+.avatarph{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--pink-soft);color:var(--pink-dark)}.avatarph svg{width:26px;height:26px}
 .modal .avatarph{width:130px;height:130px;font-size:54px;margin:0 auto;border:4px solid var(--pink)}
 .swipecard .info{padding:18px 20px 20px}
 .swipecard h2{margin:0 0 6px;font-size:27px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -69,14 +69,14 @@ label{font-size:14px;color:var(--muted);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .chip{font-size:12px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 10px;color:var(--pink-dark);font-weight:600}
 .actions{display:flex;justify-content:center;align-items:center;gap:22px;margin:20px 0 6px}
-.act{width:68px;height:68px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:28px;color:var(--muted);box-shadow:var(--shadow)}
+.act{width:68px;height:68px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);box-shadow:0 10px 28px rgba(43,18,32,.10);display:inline-flex;align-items:center;justify-content:center}.act svg{width:30px;height:30px}.act.like svg{stroke:#fff;fill:#fff}.act.super svg{width:26px;height:26px}
 .act.like{background:var(--pink);border:0;color:#fff;box-shadow:0 12px 26px rgba(216,27,96,.3)}
 .act.super{color:var(--pink-dark);width:58px;height:58px;font-size:24px}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);line-height:1.6}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20}
 .bottomnav .in{max-width:480px;margin:0 auto;display:flex;padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav button{flex:1;background:none;border:0;color:var(--muted);padding:11px 0 9px;font-size:11px;font-weight:700}
-.bottomnav button .ic{display:block;font-size:22px;margin-bottom:2px}
+.bottomnav button .ic{display:flex;justify-content:center;margin-bottom:3px}.bottomnav button .ic svg{width:24px;height:24px}.bottomnav button.on .ic svg{stroke:var(--pink)} .ic-inline{display:inline-flex;vertical-align:-4px}.ic-inline svg{width:18px;height:18px}.verified{display:inline-flex;align-items:center;gap:5px}.verified svg{width:15px;height:15px;stroke:var(--ok)}
 .bottomnav button.on{color:var(--pink-dark)}
 .row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;color:var(--text);box-shadow:var(--shadow)}
 .row>span{flex:1;min-width:0}
@@ -103,7 +103,7 @@ td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
 .hint{font-size:13px;color:var(--muted);line-height:1.55}
 a.btn{text-align:center;text-decoration:none}
 .upi{text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.upi img{width:220px;max-width:80%;height:auto;border-radius:12px;background:#fff}
+.upi img,.modal .upi img{width:220px;max-width:80%;height:auto;border-radius:12px;background:#fff;border:0}
 .upi .uid{font-size:17px;font-weight:800;word-break:break-all;margin:10px 0 2px}
 .upi ol{text-align:left;color:var(--muted);line-height:1.7;padding-left:22px;margin:10px 0}
 
@@ -194,7 +194,7 @@ table.lp-compare .no{color:var(--muted);font-weight:800}
 .ex-media{height:230px;flex:none;position:relative;background:var(--card2)}
 .ex-media img{width:100%;height:100%;object-fit:cover;display:block}
 .ex-hidden{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:22px;background:linear-gradient(165deg,#ffffff,#fce4ec)}
-.ex-hidden .lock{font-size:52px}
+.ex-hidden .lock{display:flex}.ex-hidden .lock svg{width:52px;height:52px;stroke:var(--pink)}
 .ex-hidden strong{color:var(--pink-dark);font-size:19px}
 .ex-hidden span{color:var(--muted);font-size:14px;line-height:1.5}
 .ex-chat{height:100%;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:24px;background:linear-gradient(165deg,#ffffff,#fff0f4)}
@@ -205,6 +205,27 @@ table.lp-compare .no{color:var(--muted);font-weight:800}
 .ex-meta{color:var(--muted);font-size:14px;line-height:1.55}
 .ex-body .chips{margin-top:4px}
 .ex-note{margin-top:auto;padding-top:10px;color:var(--muted);font-size:14px;line-height:1.55;border-top:1px solid var(--line)}
+
+.plan-card{border:1px solid var(--line);border-radius:24px;padding:22px;margin:14px 0;background:linear-gradient(160deg,#fff,#fff0f4);box-shadow:var(--shadow);text-align:left}
+.plan-card .plan-top{display:flex;align-items:center;gap:14px}.plan-ic{width:52px;height:52px;border-radius:16px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}.plan-ic svg{width:27px;height:27px}
+.plan-name{font-size:22px;font-weight:900;letter-spacing:-.3px}.plan-sub{color:var(--muted);font-size:14px;line-height:1.5;margin-top:2px}
+.plan-feats{list-style:none;padding:0;margin:16px 0 4px;line-height:1.5}.plan-feats li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.plan-feats li svg{width:18px;height:18px;flex:none}.plan-feats li.locked{color:var(--muted)}
+.likes-hero{text-align:center;padding:8px 0 2px}.likes-count{font-size:44px;font-weight:900;letter-spacing:-1px;color:var(--pink-dark);line-height:1}
+.blur-preview{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);margin:16px 0;background:#fff;box-shadow:var(--shadow)}
+.blur-preview img{width:100%;height:300px;object-fit:cover;display:block;filter:blur(18px) saturate(1.1);transform:scale(1.08)}
+.blur-preview .veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,240,244,.88));text-align:center;padding:24px}
+.blur-preview .veil svg{width:40px;height:40px}
+.like-card{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;margin:12px 0;box-shadow:var(--shadow);text-align:left;width:100%}
+.like-card img{width:72px;height:72px;border-radius:18px;object-fit:cover;flex:none}.like-card .avatarph{width:72px;height:72px;border-radius:18px}
+.like-card .grow{flex:1;min-width:0}.share-btn{flex:none}
+.prompt-box{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-top:14px}
+.prompt-box .pq{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--pink-dark);margin-bottom:5px}
+.prompt-box .pa{font-size:17px;line-height:1.55;font-weight:600}
+.empty .eic{display:flex;justify-content:center;margin-bottom:10px}.empty .eic svg{width:52px;height:52px;stroke:var(--pink)}
+.modal .box{border-radius:28px}
+.logo-std{width:42px;height:42px;border-radius:12px;flex:none}
+.lp-hero h1{font-weight:900}.lp-card,.lp-best-item,.ex-card{border-radius:26px}
+.ex-media{height:260px}.ex-media img{object-position:center 30%}
 </style>
 </head>
 <body>
@@ -244,18 +265,18 @@ function errBox(e){ return e ? `<div class="err">${esc(e.message||e)}</div>` : '
 function avatarHtml(u){
   return (u.photo && !u.photoHidden)
     ? `<img src="${u.photo}" alt="">`
-    : `<span class="avatarph" title="Photo hidden" aria-label="Photo hidden">🔒</span>`;
+    : `<span class="avatarph" title="Photo hidden" aria-label="Photo hidden">${IC_LOCK}</span>`;
 }
 function footer(){
-  return `<div class="foot">18+ only · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds</a> · <a href="/grievance">Grievance</a><br>
+  return `<div class="foot"><img class="logo-std" src="/logo.webp" alt="Kujilimasthu logo" style="display:block;margin:0 auto 8px"><strong>kujilimasthu</strong> · No Fake, Only Real Love<br>18+ only · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds</a> · <a href="/grievance">Grievance</a><br>
   support@kujilimasthu.com · © Kujilimasthu</div>`;
 }
 function topbar(){
-  return `<div class="topbar"><img src="/logo.webp" alt=""><div class="wm">kujili<span>masthu</span></div><div class="sp"></div>
-  ${me && me.premium ? `<span class="badge">⭐ ${me.premiumFree ? 'Premium FREE' : 'Premium'}</span>` : ''}</div>`;
+  return `<div class="topbar"><img class="logo-std" src="/logo.webp" alt="Kujilimasthu logo"><div class="wm">kujili<span>masthu</span></div><div class="sp"></div>
+  ${me && me.premium ? `<span class="badge"><span class="ic-inline">${IC_CROWN}</span> ${me.premiumFree ? 'Premium FREE' : 'Premium'}</span>` : ''}</div>`;
 }
 function bottomNav(){
-  const items = [['discover','🔥','Discover'],['matches','💬','Matches'],['likes','❤️','Likes'],['profile','👤','Profile']];
+  const items = [['discover',IC_DISCOVER,'Discover'],['matches',IC_CHAT,'Matches'],['likes',IC_HEART,'Likes'],['profile',IC_USER,'Profile']];
   return `<nav class="bottomnav"><div class="in">${items.map(([v,ic,label]) =>
     `<button class="${view===v?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${label}</button>`).join('')}</div></nav>`;
 }
@@ -275,13 +296,21 @@ const IC_STAR = LP_ICON('<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.
 const IC_HEART = LP_ICON('<path d="M12 20.3S4 15.4 4 9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6c0 5.8-8 10.7-8 10.7z"/>');
 const IC_MAIL = LP_ICON('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>');
 const IC_CHECK = LP_ICON('<circle cx="12" cy="12" r="9"/><path d="m8.4 12.4 2.5 2.5 4.8-5.3"/>');
+const IC_DISCOVER = LP_ICON('<rect x="4" y="5" width="13" height="16" rx="3"/><path d="M17 8.5h1.5A1.5 1.5 0 0 1 20 10v9a2 2 0 0 1-2 2h-1"/><path d="M10.5 16.2S7.8 14.4 7.8 12a1.6 1.6 0 0 1 2.7-1.1 1.6 1.6 0 0 1 2.7 1.1c0 2.4-2.7 4.2-2.7 4.2z"/>');
+const IC_USER = LP_ICON('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/>');
+const IC_CROWN = LP_ICON('<path d="m4 17 1.6-8L10 13l2-6 2 6 4.4-4L20 17z"/><path d="M5 20h14"/>');
+const IC_X = LP_ICON('<path d="m6 6 12 12M18 6 6 18"/>');
+const IC_PIN = LP_ICON('<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>');
+const IC_SHARE = LP_ICON('<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/>');
+const IC_DIAMOND = LP_ICON('<path d="M7 4h10l3.5 5L12 20 3.5 9z"/><path d="M3.5 9h17M12 20 8.5 9 12 4l3.5 5L12 20"/>');
+function verifiedPill(){ return `<span class="verified" title="Selfie verified">${IC_SHIELD} Selfie verified</span>`; }
 
 function renderLanding() {
   clearInterval(chatTimer);
   app.classList.add('wide');
   app.innerHTML = `
   <header class="lp-head">
-    <img src="/logo.webp" alt="Kujilimasthu Infinity Hearts logo">
+    <img class="logo-std" src="/logo.webp" alt="Kujilimasthu Infinity Hearts logo">
     <div class="lp-brand">kujili<span>masthu</span></div>
     <div class="sp"></div>
     <button class="lp-btn ghost" onclick="setTab('login')">Login</button>
@@ -333,27 +362,27 @@ function renderLanding() {
     <p class="lp-sub2">Example cards only, to show the format. Real members appear inside the app after selfie verification and manual approval — no fake profiles, ever.</p>
     <div class="lp-examples">
       <article class="ex-card">
-        <div class="ex-media"><img src="/hero.webp" alt="Illustrative photo of a couple talking over coffee" loading="lazy"></div>
+        <div class="ex-media"><img src="/hero.webp" alt="Illustrative photo of a couple talking over coffee" loading="lazy" style="object-position:28% 30%"></div>
         <div class="ex-body">
           <span class="ex-label">Example profile</span>
-          <h3>Verified profile <span class="verified">✅ Selfie verified</span></h3>
-          <div class="ex-meta">City · Looking for a real connection</div>
+          <h3>Verified profile ${verifiedPill()}</h3>
+          <div class="ex-meta">City · Looking for a real connection</div><div class="prompt-box"><div class="pq">A perfect Sunday</div><div class="pa">Filter coffee, a long walk, and honest conversation.</div></div>
           <div class="chips"><span class="chip">Music</span><span class="chip">Travel</span><span class="chip">Cooking</span></div>
           <p class="ex-note">Approved members see the photo, city, bio and interests in Discover.</p>
         </div>
       </article>
       <article class="ex-card">
-        <div class="ex-media"><div class="ex-hidden"><div class="lock">🔒</div><strong>Photo hidden</strong><span>She is selfie-verified ✅<br>Only people she matches with can see her photo.</span></div></div>
+        <div class="ex-media"><div class="ex-hidden"><div class="lock">${IC_LOCK}</div><strong>Photo hidden</strong><span>She is selfie-verified.<br>Only people she matches with can see her photo.</span></div></div>
         <div class="ex-body">
           <span class="ex-label">Example profile</span>
-          <h3>Photo hidden by choice <span class="verified">✅ Selfie verified</span></h3>
+          <h3>Photo hidden by choice ${verifiedPill()}</h3>
           <div class="ex-meta">Women control who sees their photo</div>
           <div class="chips"><span class="chip">Private</span><span class="chip">Safe</span><span class="chip">Verified</span></div>
           <p class="ex-note">The real photo is never sent to non-matches. Match first, then the photo opens.</p>
         </div>
       </article>
       <article class="ex-card">
-        <div class="ex-media"><div class="ex-chat" aria-hidden="true"><div class="bubble">Hello! Nice to meet you.</div><div class="bubble mine">Hello! You seem real and kind.</div></div></div>
+        <div class="ex-media"><img src="/hero.webp" alt="Illustrative photo of a couple smiling together" loading="lazy" style="object-position:74% 30%"><div class="ex-chat" aria-hidden="true" style="position:absolute;left:14px;right:14px;bottom:14px;height:auto;padding:12px;border-radius:18px;background:rgba(255,255,255,.94)"><div class="bubble">Hello! Nice to meet you.</div><div class="bubble mine">Hello! You seem real and kind.</div></div></div>
         <div class="ex-body">
           <span class="ex-label">Example profile</span>
           <h3>Match, then chat</h3>
@@ -370,13 +399,13 @@ function renderLanding() {
     <p class="lp-sub2">Other dating apps charge money for every feature — money to see photos, money to see requests, money to chat. Not here: <strong>one-time ₹49, everything unlocked.</strong> No separate charges. No monthly charge. No auto-renewal.</p>
     <div class="lp-compare-wrap"><table class="lp-compare">
       <tr><th></th><th>Free</th><th class="prem">Premium<br><small>₹49 one-time<br>Women: FREE</small></th></tr>
-      <tr><td>Join &amp; selfie verification</td><td><span class="yes">✅ Free</span></td><td><span class="yes">✅ Free</span></td></tr>
-      <tr><td>View profiles &amp; photos</td><td><span class="yes">✅ Yes</span><br><small>(photo-hide: matches only)</small></td><td><span class="yes">✅ Yes</span></td></tr>
-      <tr><td>Pass / next profile</td><td><span class="yes">✅ Yes</span></td><td><span class="yes">✅ Yes</span></td></tr>
-      <tr><td>Like / super-like (send request)</td><td><span class="no">❌ No</span></td><td><span class="yes">✅ Yes</span></td></tr>
-      <tr><td>See who liked you</td><td><span class="no">❌ Count only</span></td><td><span class="yes">✅ Full profiles</span></td></tr>
-      <tr><td>Chat with your matches</td><td><span class="no">❌ No</span></td><td><span class="yes">✅ Yes</span></td></tr>
-      <tr><td>Unlimited swipes</td><td><span class="no">❌ View &amp; pass only</span></td><td><span class="yes">✅ Unlimited</span></td></tr>
+      <tr><td>Join &amp; selfie verification</td><td><span class="yes">Free</span></td><td><span class="yes">Free</span></td></tr>
+      <tr><td>View profiles &amp; photos</td><td><span class="yes">Yes</span><br><small>(photo-hide: matches only)</small></td><td><span class="yes">Yes</span></td></tr>
+      <tr><td>Pass / next profile</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
+      <tr><td>Like / super-like (send request)</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td></tr>
+      <tr><td>See who liked you</td><td><span class="no">Count only</span></td><td><span class="yes">Full profiles</span></td></tr>
+      <tr><td>Chat with your matches</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td></tr>
+      <tr><td>Unlimited swipes</td><td><span class="no">View &amp; pass only</span></td><td><span class="yes">Unlimited</span></td></tr>
       <tr><td>Price</td><td><strong>₹0</strong></td><td><strong>₹49 one-time</strong> — pay once, everything free after that. <strong>Women pay ₹0.</strong></td></tr>
     </table></div>
     <p class="lp-note" style="text-align:center;margin-top:14px">18+ only · Selfie verification compulsory · Every profile manually approved · Women can hide their photo from non-matches.</p>
@@ -500,7 +529,7 @@ function renderAuth(error, ok) {
     <div class="wordmark">kujili<span>masthu</span></div>
     <div class="tagline">No Fake, Only Real Love</div>
     <p class="sub">100% selfie-verified profiles. Every member proves they are real before viewing profiles, liking or chatting — our team checks every photo by hand. Free: view profiles. Premium one-time ₹49 (FREE for women): like, who liked you &amp; chat.</p>
-    <div class="badges"><span class="badge">✅ Selfie verified</span><span class="badge">🚫 No fake profiles</span><span class="badge">🔞 18+ only</span><span class="badge">⭐ Premium ₹49 one-time · Women FREE</span></div>
+    <div class="badges"><span class="badge">Selfie verified</span><span class="badge">No fake profiles</span><span class="badge">18+ only</span><span class="badge">Premium ₹49 one-time · Women FREE</span></div>
   </div>
   <div class="tabs">
     <button class="${authTab==='create'?'on':''}" onclick="setTab('create')">Create account</button>
@@ -633,7 +662,7 @@ function renderVerify(error, ok) {
     <button class="btn" onclick="refreshMe()">Check status</button>
     <button class="btn ghost" onclick="retake()">Retake photos</button></div>`
   : `
-  ${rejected ? `<div class="err">❌ Not approved: ${esc(me.rejectReason||'Please retake with a clear real photo and the correct pose.')}</div>` : ''}
+  ${rejected ? `<div class="err">Not approved: ${esc(me.rejectReason||'Please retake with a clear real photo and the correct pose.')}</div>` : ''}
   <div class="card"><div class="step"><div class="n">1</div><div>
     <strong>Upload your real photo</strong>
     <p class="sub">One clear photo of only you, face fully visible. No cartoons, AI faces, screenshots, stock, celebrity or group photos — our team rejects fake photos.</p>
@@ -700,29 +729,29 @@ async function renderDiscover(error) {
 function drawCard(error) {
   const u = deck[0];
   app.innerHTML = `${topbar()}${errBox(error)}
-  ${me && !me.premium ? `<div class="freebanner">👀 <strong>Free plan:</strong> you can view profiles and pass. Like, see who liked you &amp; chat unlock with <strong>one-time ₹49 Premium</strong> — no monthly charge. <a href="#" onclick="showPremiumGate();return false">See Premium</a></div>` : ''}
+  ${me && !me.premium ? `<div class="freebanner"><strong>Free plan:</strong> you can view profiles and pass. Like, see who liked you &amp; chat unlock with <strong>one-time ₹49 Premium</strong> — no monthly charge. <a href="#" onclick="showPremiumGate();return false">See Premium</a></div>` : ''}
   ${u ? `<div class="deckwrap"><div class="swipecard" id="swipeCard">
       ${u.photoHidden || !u.photo
-        ? `<div class="hiddenph"><div class="lock">🔒</div><div class="ht">Photo hidden</div>
-           <div class="hs">She is selfie-verified ✅<br>Only people she matches with can see her photo.</div></div>`
+        ? `<div class="hiddenph"><div class="lock">${IC_LOCK}</div><div class="ht">Photo hidden</div>
+           <div class="hs">She is selfie-verified.<br>Only people she matches with can see her photo.</div></div>`
         : `<img class="ph" src="${u.photo}" alt="${esc(u.name)}">`}
       <div class="info">
-        <h2>${esc(u.name)}, ${u.age} <span class="verified" title="Selfie verified">✅ Selfie verified</span></h2>
-        <div class="profile-meta">📍 ${esc(u.city || 'Nearby')}${u.premium ? ' · ⭐ Premium' : ''}${u.photoHidden ? ' · 🔒 Photo hidden' : ''}</div>
-        ${u.bio ? `<p class="profile-bio">${esc(u.bio)}</p>` : ''}
+        <h2>${esc(u.name)}, ${u.age} ${verifiedPill()}</h2>
+        <div class="profile-meta"><span class="ic-inline">${IC_PIN}</span> ${esc(u.city || 'Nearby')}${u.premium ? ' · Premium member' : ''}${u.photoHidden ? ' · Photo hidden' : ''}</div>
+        ${u.bio ? `<div class="prompt-box"><div class="pq">About me</div><div class="pa">${esc(u.bio)}</div></div>` : `<div class="prompt-box"><div class="pq">Looking for</div><div class="pa">Real love, verified and honest.</div></div>`}
         ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
         <p class="hint" style="margin-top:14px"><a href="#" onclick="reportUser('${u.id}');return false">Report</a> · <a href="#" onclick="blockUser('${u.id}');return false">Block</a></p>
       </div>
     </div></div>
     <div class="actions">
-      <button class="act" aria-label="Pass" onclick="swipe('pass')">✕</button>
-      <button class="act super ${me.premium?'':'locked'}" aria-label="Super like${me.premium?'':' (Premium)'}" title="${me.premium?'Super like':'Super like is Premium'}" onclick="swipe('super')">⭐</button>
-      <button class="act like ${me.premium?'':'locked'}" aria-label="Like${me.premium?'':' (Premium)'}" title="${me.premium?'Like':'Like is Premium'}" onclick="swipe('like')">❤️</button>
+      <button class="act" aria-label="Pass" onclick="swipe('pass')">${IC_X}</button>
+      <button class="act super ${me.premium?'':'locked'}" aria-label="Super like${me.premium?'':' (Premium)'}" title="${me.premium?'Super like':'Super like is Premium'}" onclick="swipe('super')">${IC_STAR}</button>
+      <button class="act like ${me.premium?'':'locked'}" aria-label="Like${me.premium?'':' (Premium)'}" title="${me.premium?'Like':'Like is Premium'}" onclick="swipe('like')">${IC_HEART}</button>
     </div>
     <p class="hint" style="text-align:center">${me.premium
-      ? 'Drag the card, or tap ✕ pass · ⭐ super · ❤️ like'
-      : '✕ Pass is free · ⭐ Super &amp; ❤️ Like are Premium (one-time ₹49, FREE for women)'}</p>`
-  : `<div class="empty"><div style="font-size:54px">💞</div><h2>No more profiles right now</h2>
+      ? 'Drag the card, or tap Pass · Super · Like'
+      : 'Pass is free · Super &amp; Like are Premium (one-time ₹49, FREE for women)'}</p>`
+  : `<div class="empty"><div class="eic">${IC_HEART}</div><h2>No more profiles right now</h2>
      <p>New verified members join every day. Check back soon — and tell your friends about Kujilimasthu!</p>
      <button class="btn" onclick="go('discover')">Refresh</button></div>`}
   ${bottomNav()}`;
@@ -748,7 +777,7 @@ function drawCard(error) {
 }
 window.showPremiumGate = function(msg) {
   overlay.innerHTML = `<div class="modal"><div class="box" style="text-align:left;max-height:88dvh;overflow-y:auto">
-    <div style="text-align:center"><div style="font-size:40px">⭐</div><h1 style="margin:8px 0">Premium unlocks everything</h1>
+    <div style="text-align:center"><div style="display:flex;justify-content:center"><span style="display:inline-flex;width:56px;height:56px;border-radius:18px;background:var(--card2);border:1px solid var(--line);align-items:center;justify-content:center">${IC_CROWN}</span></div><h1 style="margin:8px 0">Upgrade to Premium</h1><p class="sub"><strong>Premium unlocks everything</strong></p>
     <p class="sub">${esc(msg || 'Free plan: view profiles and pass only. Like, see who liked you and chat are Premium.')}</p></div>
     ${premiumCard()}
     <button class="btn ghost" onclick="overlay.innerHTML=''">Maybe later</button>
@@ -771,7 +800,7 @@ window.swipe = async function(action) {
 };
 function showMatch(u) {
   overlay.innerHTML = `<div class="modal"><div class="box">
-    <div style="font-size:44px">🎉</div><h1>It's a match!</h1>
+    <div class="eic" style="display:flex;justify-content:center">${IC_HEART}</div><h1>It's a match!</h1>
     ${avatarHtml(u)}
     <p class="sub">You and <strong>${esc(u.name)}</strong> liked each other.</p>
     <button class="btn" onclick="closeMatch('${u.id}')">Send a message</button>
@@ -804,10 +833,10 @@ async function renderMatches() {
     ${d.matches.length ? d.matches.map(u => `
       <button class="row" onclick="openChat('${u.id}')">
         ${avatarHtml(u)}
-        <span><span class="t">${esc(u.name)}, ${u.age} ✅</span><br>
-        <span class="s">${!me.premium ? '🔒 Chat is Premium — one-time ₹49' : u.lastMessage ? esc((u.lastMessage.mine?'You: ':'') + u.lastMessage.text) : 'Say hello 👋'}</span></span>
+        <span><span class="t">${esc(u.name)}, ${u.age}</span><br>
+        <span class="s">${!me.premium ? 'Chat is Premium — one-time ₹49' : u.lastMessage ? esc((u.lastMessage.mine?'You: ':'') + u.lastMessage.text) : 'Say hello'}</span></span>
       </button>`).join('')
-    : `<div class="empty"><div style="font-size:54px">💬</div><p>No matches yet. Keep swiping — your person is out there.</p>
+    : `<div class="empty"><div class="eic">${IC_CHAT}</div><h2>No matches yet</h2><p>No matches yet. Keep swiping — your person is out there.</p>
        <button class="btn" onclick="go('discover')">Discover profiles</button></div>`}
     ${bottomNav()}`;
   } catch(e) {
@@ -821,11 +850,11 @@ async function renderChat() {
     // Existing match is kept; opening/sending chat needs Premium.
     app.innerHTML = `${topbar()}
       <div style="display:flex;align-items:center;gap:10px">
-        <button class="btn ghost small" onclick="go('matches')">← Matches</button>
-        <h2 style="margin:0">Chat 🔒</h2>
+        <button class="btn ghost small" onclick="go('matches')">Matches</button>
+        <h2 style="margin:0">Chat</h2>
       </div>
       <div class="card" style="text-align:center">
-        <div style="font-size:54px">💬</div>
+        <div class="eic">${IC_CHAT}</div>
         <h2>Chat is Premium</h2>
         <p class="sub">Your match is saved — nothing is deleted. One-time ₹49 unlocks chat, like and who liked you. No monthly charge, no separate charges. Women get Premium FREE.</p>
         ${premiumCard()}
@@ -837,7 +866,7 @@ async function renderChat() {
       const d = await api('/api/messages/' + chatWith);
       const box = document.getElementById('chatBox');
       if (!box) return;
-      document.getElementById('chatTitle').textContent = d.with.name + ', ' + d.with.age + ' ✅';
+      document.getElementById('chatTitle').textContent = d.with.name + ', ' + d.with.age;
       box.innerHTML = d.messages.length
         ? d.messages.map(m => `<div class="bubble ${m.from===me.id?'mine':''}">${esc(m.text)}</div>`).join('')
         : '<div class="empty">Say hello 👋 Be kind and real.</div>';
@@ -850,7 +879,7 @@ async function renderChat() {
   };
   app.innerHTML = `${topbar()}
     <div style="display:flex;align-items:center;gap:10px">
-      <button class="btn ghost small" onclick="go('matches')">← Matches</button>
+      <button class="btn ghost small" onclick="go('matches')">Matches</button>
       <h2 id="chatTitle" style="margin:0">Chat</h2><div style="flex:1"></div>
       <a href="#" onclick="reportUser('${chatWith}');return false">Report</a>
       <a href="#" onclick="blockUser('${chatWith}');return false">Block</a>
@@ -875,36 +904,76 @@ async function renderChat() {
 }
 
 // ---------- likes & premium ----------
+let likedProfiles = [];
 async function renderLikes() {
-  app.innerHTML = `${topbar()}<h1>Who liked you</h1><div class="empty">Loading…</div>${bottomNav()}`;
+  app.innerHTML = `${topbar()}<h1>Likes</h1><div class="empty">Loading…</div>${bottomNav()}`;
   try {
-    const d = await api('/api/likes');
+    const [d, m] = await Promise.all([api('/api/likes'), api('/api/matches').catch(()=>({matches:[]}))]);
+    const matchCount = (m.matches || []).length;
+    const head = `${topbar()}<div class="likes-hero"><h1 style="margin-bottom:6px">Who liked you</h1>
+      <div class="likes-count">${d.count}</div>
+      <p class="sub">${d.count===1?'person likes':'people like'} you · ${matchCount} ${matchCount===1?'match':'matches'}</p></div>`;
     if (d.premiumRequired) {
-      app.innerHTML = `${topbar()}<h1>Who liked you</h1>
-      <div class="card" style="text-align:center">
-        <div style="font-size:54px">❤️</div>
-        <h2>${d.count} ${d.count===1?'person likes':'people like'} you</h2>
-        <p class="sub">See exactly who they are with Premium — one-time ₹49, everything unlocked. Women get Premium FREE.</p>
-        ${premiumCard()}
-      </div>${bottomNav()}`;
+      likedProfiles = [];
+      app.innerHTML = `${head}
+      ${d.count ? `<div class="blur-preview"><img src="/hero.webp" alt="">
+        <div class="veil">${IC_LOCK}<strong style="font-size:20px">${d.count} ${d.count===1?'profile is':'profiles are'} waiting</strong>
+        <span class="sub">Free plan shows the count only. Upgrade to Premium to view full details and more profiles.</span></div></div>
+        <button class="btn" onclick="showPremiumGate('Upgrade to Premium to see who liked you, view full profile details, like and chat.')">View full details</button>
+        <button class="btn ghost" onclick="showPremiumGate('Upgrade to Premium to see more profiles who liked you.')">See more profiles</button>`
+      : `<div class="empty"><div class="eic">${IC_HEART}</div><h2>No likes yet</h2><p>No one has liked you yet. A clear smiling photo and a warm bio help a lot.</p>
+        <button class="btn" onclick="go('discover')">Discover profiles</button></div>`}
+      <div class="card"><h2>Your matches</h2><p class="sub">${matchCount ? `You have ${matchCount} ${matchCount===1?'match':'matches'}. Chat unlocks with Premium.` : 'No matches yet. When you both like each other, your match appears here.'}</p>
+      ${matchCount ? `<button class="btn ghost" onclick="go('matches')">View matches</button>` : ''}</div>
+      ${bottomNav()}`;
     } else {
-      app.innerHTML = `${topbar()}<h1>Who liked you</h1>
-      ${d.likes.length ? d.likes.map(u => `
-        <div class="row">${avatarHtml(u)}
-          <span><span class="t">${esc(u.name)}, ${u.age} ✅</span><br><span class="s">${u.photoHidden ? '🔒 Photo hidden · match to see it' : '📍 ' + esc(u.city||'Nearby')}</span></span>
+      likedProfiles = d.likes || [];
+      app.innerHTML = `${head}
+      ${likedProfiles.length ? likedProfiles.map((u,i) => `
+        <div class="like-card">${avatarHtml(u)}
+          <span class="grow"><span class="t" style="font-weight:800;font-size:18px">${esc(u.name)}, ${u.age}</span> ${verifiedPill()}<br>
+          <span class="s" style="color:var(--muted);font-size:14px">${u.photoHidden ? 'Photo hidden · match to see it' : esc(u.city||'Nearby')}</span><br>
+          <button class="btn small ghost" onclick="viewLikedProfile(${i})">View profile</button></span>
+          <button class="btn small share-btn" onclick="shareLikedProfile(${i})"><span class="ic-inline">${IC_SHARE}</span> Share profile</button>
         </div>`).join('')
-      : '<div class="empty">No likes yet. A clear smiling photo helps a lot 📸</div>'}
+      : `<div class="empty"><div class="eic">${IC_HEART}</div><h2>No likes yet</h2><p>No one has liked you yet. A clear smiling photo and a warm bio help a lot.</p>
+        <button class="btn" onclick="go('discover')">Discover profiles</button></div>`}
+      <div class="card"><h2>Your matches</h2><p class="sub">${matchCount ? `You have ${matchCount} ${matchCount===1?'match':'matches'}.` : 'No matches yet. When you both like each other, your match appears here.'}</p>
+      ${matchCount ? `<button class="btn ghost" onclick="go('matches')">View matches</button>` : ''}</div>
       ${bottomNav()}`;
     }
   } catch(e) {
-    app.innerHTML = `${topbar()}<h1>Who liked you</h1>${errBox(e)}${bottomNav()}`;
+    app.innerHTML = `${topbar()}<h1>Likes</h1>${errBox(e)}${bottomNav()}`;
   }
 }
+window.viewLikedProfile = function(i){
+  const u = likedProfiles[i]; if (!u) return;
+  overlay.innerHTML = `<div class="modal"><div class="box" style="text-align:left;max-height:88dvh;overflow-y:auto">
+    <div style="text-align:center">${avatarHtml(u)}<h1 style="margin:10px 0 4px">${esc(u.name)}, ${u.age}</h1>${verifiedPill()}
+    <p class="sub">${esc(u.city||'Nearby')}${u.photoHidden ? ' · Photo hidden until you match' : ''}</p></div>
+    ${u.bio ? `<div class="prompt-box"><div class="pq">About me</div><div class="pa">${esc(u.bio)}</div></div>` : ''}
+    ${u.interests && u.interests.length ? `<div class="chips">${u.interests.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
+    <button class="btn" onclick="shareLikedProfile(${i})">Share profile</button>
+    <button class="btn ghost" onclick="overlay.innerHTML=''">Close</button>
+  </div></div>`;
+};
+window.shareLikedProfile = async function(i){
+  const u = likedProfiles[i]; if (!u) return;
+  const text = `${u.name}, ${u.age}${u.city ? ' · ' + u.city : ''} liked me on Kujilimasthu — No Fake, Only Real Love. Selfie-verified profiles: https://www.kujilimasthu.com`;
+  try {
+    if (navigator.share) { await navigator.share({title:'Kujilimasthu', text, url:'https://www.kujilimasthu.com'}); return; }
+    throw new Error('no share');
+  } catch(e) {
+    if (e && e.name === 'AbortError') return;
+    try { await navigator.clipboard.writeText(text); alert('Profile share text copied. Paste it anywhere to share.'); }
+    catch(_){ alert(text); }
+  }
+};
 const UPI_ID = 'chinnuajesh@axl';
 const UPI_PAY_LINK = 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR';
 function premiumCard() {
-  if (me.premiumFree) return `<div class="okmsg">⭐ <strong>Premium FREE for women — active.</strong> Like, see who liked you and chat — everything is unlocked. No payment needed, ever.</div>`;
-  if (me.premium) return `<div class="okmsg">⭐ <strong>Premium active.</strong> One-time ₹49 paid — like, see who liked you and chat, everything unlocked. No monthly charge.</div>`;
+  if (me.premiumFree) return `<div class="okmsg"><strong>Premium FREE for women — active.</strong> Like, see who liked you and chat — everything is unlocked. No payment needed, ever.</div>`;
+  if (me.premium) return `<div class="okmsg"><strong>Premium active.</strong> One-time ₹49 paid — like, see who liked you and chat, everything unlocked. No monthly charge.</div>`;
   return `<div class="price">₹49<small> one-time</small></div>
   <p class="sub" style="text-align:left">Free plan: view profiles &amp; pass only. Premium unlocks everything — no separate charges for photo, request or chat, and no monthly/auto-renew charge.</p>
   <ul class="tick" style="text-align:left">
@@ -914,7 +983,7 @@ function premiumCard() {
     <li>Unlimited swipes</li>
   </ul>
   ${me.premiumRequest
-    ? '<div class="okmsg">Premium requested ✅ After paying, email your payment screenshot to support@kujilimasthu.com and we will verify and activate it.</div>'
+    ? '<div class="okmsg">Premium requested After paying, email your payment screenshot to support@kujilimasthu.com and we will verify and activate it.</div>'
     : ''}
   <div class="upi">
     <div style="font-weight:800">Pay one-time ₹49 by UPI</div>
@@ -944,24 +1013,42 @@ window.requestPremium = async function(){
 };
 
 // ---------- profile ----------
+function planCard() {
+  const feats = (locked) => `<ul class="plan-feats">
+    <li>${IC_CHECK}<span>View verified profiles &amp; pass</span></li>
+    <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_HEART}<span>Like &amp; super-like</span></li>
+    <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_EYEOFF}<span>See who liked you — full details</span></li>
+    <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_CHAT}<span>Chat with your matches</span></li>
+    <li class="${locked?'locked':''}">${locked?IC_LOCK:IC_DIAMOND}<span>Unlimited swipes</span></li>
+  </ul>`;
+  if (me.premiumFree) return `<div class="plan-card"><div class="plan-top"><div class="plan-ic">${IC_CROWN}</div>
+    <div><div class="plan-name">Premium FREE for women</div><div class="plan-sub">Your plan: Premium active · Women pay ₹0 · No payment needed, ever.</div></div></div>${feats(false)}</div>`;
+  if (me.premium) return `<div class="plan-card"><div class="plan-top"><div class="plan-ic">${IC_CROWN}</div>
+    <div><div class="plan-name">Premium active</div><div class="plan-sub">Your plan: Premium · One-time ₹49 paid · No monthly charge.</div></div></div>${feats(false)}</div>`;
+  return `<div class="plan-card"><div class="plan-top"><div class="plan-ic">${IC_USER}</div>
+    <div><div class="plan-name">Free plan</div><div class="plan-sub">Your plan: Free · View profiles and pass only.</div></div></div>${feats(true)}
+    <button class="btn" onclick="showPremiumGate('Upgrade to Premium — one-time ₹49 unlocks like, who liked you and chat.')">Upgrade to Premium</button>
+    <p class="hint" style="text-align:center">One-time ₹49 by UPI · No monthly charge · Women: Premium FREE</p></div>`;
+}
+
 function renderProfile(msg) {
   app.innerHTML = `${topbar()}<h1>Profile</h1>
   ${msg ? `<div class="okmsg">${esc(msg)}</div>` : ''}
   <div class="card" style="text-align:center">
     ${me.photo ? `<img src="${me.photo}" alt="" style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--pink)">` : ''}
-    <h2>${esc(me.name)}, ${me.age} ✅</h2>
-    <p class="sub">📍 ${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified · ${me.premiumFree ? '⭐ Premium FREE for women' : me.premium ? '⭐ Premium (one-time)' : 'Free plan — view profiles only'}${me.hidePhoto ? '<br>🔒 Your photo is hidden from non-matches' : ''}</p>
+    <h2>${esc(me.name)}, ${me.age} ${verifiedPill()}</h2>
+    <p class="sub">${esc(me.city||'—')} · ${esc(me.email)}<br>Selfie verified${me.hidePhoto ? '<br>Your photo is hidden from non-matches' : ''}</p>
     ${me.bio ? `<p class="sub">${esc(me.bio)}</p>` : ''}
     ${me.interests && me.interests.length ? `<div class="chips" style="justify-content:center">${me.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>` : ''}
   </div>
-  ${me.gender === 'woman' ? `<div class="card"><h2>🔒 Photo privacy</h2>
+  ${me.gender === 'woman' ? `<div class="card"><h2>Photo privacy</h2>
     <label class="check" style="font-size:16px;color:var(--text)">
       <input type="checkbox" id="hidePhotoToggle" ${me.hidePhoto ? 'checked' : ''} onchange="toggleHidePhoto(this)">
       <span><strong>Hide my photo</strong> — currently <strong>${me.hidePhoto ? 'ON' : 'OFF'}</strong></span>
     </label>
     <p class="sub">Only people you match with can see your photo. Everyone else sees a hidden placeholder instead of your photo. You can turn this on or off anytime.</p>
   </div>` : ''}
-  <div class="card"><h2>⭐ Premium</h2>${premiumCard()}</div>
+  ${planCard()}
   <div class="card"><h2>Edit profile</h2>
     <form id="profileForm">
       <label>City</label><input name="city" value="${esc(me.city||'')}">
@@ -1000,7 +1087,7 @@ function renderProfile(msg) {
         interests: String(f.get('interests')||'').split(',').map(s=>s.trim()).filter(Boolean)
       }});
       me = d.user;
-      renderProfile('Profile saved ✅');
+      renderProfile('Profile saved.');
     } catch(err){ alert(err.message); }
   });
   document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
@@ -1020,7 +1107,7 @@ window.toggleHidePhoto = async function(el){
     const d = await api('/api/profile', {body:{hidePhoto: on}});
     me = d.user;
     renderProfile(on
-      ? '🔒 Photo hidden ON. Only your matches can see your photo now.'
+      ? 'Photo hidden ON. Only your matches can see your photo now.'
       : 'Photo visible again. Approved members can see your photo.');
   } catch(err){
     el.checked = !on;
@@ -1074,8 +1161,8 @@ function renderAdmin(error) {
             <figure><img src="${x.selfie}" alt="Pose selfie"><figcaption>Pose selfie</figcaption></figure>
           </div>
           <p class="hint">Approve only if: same face in both, correct pose, real single-person photo (no cartoon/AI/screenshot/stock/group).</p>
-          <button class="btn" onclick="adminVerify('${x.id}','approve')">✅ Approve</button>
-          <button class="btn danger" onclick="adminVerify('${x.id}','reject')">❌ Reject</button>
+          <button class="btn" onclick="adminVerify('${x.id}','approve')">Approve</button>
+          <button class="btn danger" onclick="adminVerify('${x.id}','reject')">Reject</button>
         </div>`).join('')
       : '<div class="card sub">No pending verifications. 🎉</div>'}
       <h2>Password reset requests (${pr.resets.length})</h2>
