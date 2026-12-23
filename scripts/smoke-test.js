@@ -211,6 +211,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('app page premium card: one-time + women-free-active copy',
       home.text.includes('Premium FREE for women — active') && home.text.includes('one-time') &&
       home.text.includes('Chat is Premium'));
+    check('premium UI: SVG icons, plan card, upgrade UPI modal',
+      home.text.includes('IC_CROWN') && home.text.includes('IC_DISCOVER') && home.text.includes('IC_HEART') &&
+      home.text.includes('Your plan: Free') && home.text.includes('Premium active') &&
+      home.text.includes('Premium FREE for women') && home.text.includes('Upgrade to Premium') &&
+      home.text.includes('showPremiumGate') && home.text.includes('Copy UPI ID') &&
+      home.text.includes('Pay ₹49 with UPI app') && home.text.includes('I have paid — request Premium'));
+    check('likes tab: count, blurred free preview, view/share, matches state',
+      home.text.includes('Who liked you') && home.text.includes('blur-preview') &&
+      home.text.includes('View full details') && home.text.includes('See more profiles') &&
+      home.text.includes('Share profile') && home.text.includes('navigator.share') &&
+      home.text.includes('No likes yet') && home.text.includes('No matches yet') &&
+      home.text.includes('Your matches'));
+    check('no emoji nav/action icons; standard logo + zero external requests',
+      !home.text.includes("'🔥'") && !home.text.includes("'👤'") && !home.text.includes('>❤️</button>') &&
+      home.text.includes('logo-std') && !/https?:\/\/(?!www\.kujilimasthu\.com)/.test(home.text.replace('https://www.kujilimasthu.com','')));
     const premOn = await req('POST', '/api/admin/premium', { userId: b.json.user.id, premium: true }, at);
     check('admin activates premium manually', premOn.status === 200 && premOn.json.premium === true);
     const likesBPrem = await req('GET', '/api/likes', null, b.json.token);
