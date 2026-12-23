@@ -53,13 +53,36 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('GET /health', (await req('GET', '/health')).json?.ok === true);
     const home = await req('GET', '/');
     check('GET / serves app', home.status === 200 && home.text.includes('No Fake, Only Real Love'));
+    check('landing page present (logged-out first screen)',
+      home.text.includes('renderLanding') && home.text.includes('Register Now') &&
+      home.text.includes('Real people.') && home.text.includes('How Kujilimasthu works') &&
+      home.text.includes('Premium FREE for girls') && home.text.includes('₹49 one-time') &&
+      home.text.includes('Free vs Premium') && home.text.includes('No separate charges') &&
+      home.text.includes('No monthly charge') && home.text.includes('No auto-renewal') &&
+      home.text.includes('Hide my photo') && home.text.includes('Back to home'));
+    check('no monthly pricing / voice-verified claim anywhere in app page',
+      !home.text.includes('₹49/month') && !home.text.includes('/month</small>') &&
+      !home.text.includes('Voice-verified') && !home.text.includes('50/day'));
+    check('logged-out routing goes to landing, not registration form',
+      home.text.includes('if (!me) return renderLanding();'));
     check('GET /logo.webp', (await fetch(BASE + '/logo.webp')).status === 200);
+    check('GET /hero.webp', (await fetch(BASE + '/hero.webp')).status === 200);
+    check('landing hero image + why-best section',
+      home.text.includes('/hero.webp') && home.text.includes('Why Kujilimasthu is the best') &&
+      home.text.includes('How Kujilimasthu works'));
     check('GET /manifest.webmanifest', (await req('GET', '/manifest.webmanifest')).status === 200);
     check('GET /admin serves app shell', (await req('GET', '/admin')).text.includes('Kujilimasthu'));
     for (const p of ['/terms', '/privacy', '/refund', '/grievance']) {
       const r = await req('GET', p);
       check('GET ' + p, r.status === 200 && r.text.includes('support@kujilimasthu.com'));
     }
+    const termsPage = await req('GET', '/terms');
+    const refundPage = await req('GET', '/refund');
+    check('legal pages: one-time ₹49, no monthly/per-month pricing',
+      termsPage.text.includes('one-time payment of ₹49') && refundPage.text.includes('one-time payment of ₹49') &&
+      !termsPage.text.includes('per month') && !refundPage.text.includes('per month') &&
+      !termsPage.text.includes('₹49/month') && !refundPage.text.includes('₹49/month') &&
+      refundPage.text.includes('no monthly charge') && refundPage.text.includes('no auto-renewal'));
 
     console.log('== registration gates ==');
     const under = await req('POST', '/api/register', { name: 'Kid', email: 'kid@test.in', password: 'password123', age: 17, confirm18: true, acceptTerms: true });
@@ -121,11 +144,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     check('deck never exposes selfie/email', !('selfie' in deckA.json.deck[0]) && !('email' in deckA.json.deck[0]));
     const chatEarly = await req('POST', '/api/messages/' + b.json.user.id, { text: 'hi' }, a.json.token);
     check('chat blocked before match', chatEarly.status === 403, chatEarly.text);
+    const meAApproved = await req('GET', '/api/me', null, a.json.token);
+    check('approved woman: Premium FREE effective without paid flag',
+      meAApproved.json.user.premium === true && meAApproved.json.user.premiumFree === true &&
+      meAApproved.json.user.premiumPaid === false, meAApproved.text.slice(0, 250));
+    const meBFree = await req('GET', '/api/me', null, b.json.token);
+    check('approved man without payment: not premium',
+      meBFree.json.user.premium === false && meBFree.json.user.premiumFree === false);
+    const deckBFree = await req('GET', '/api/deck', null, b.json.token);
+    check('free man can view profiles in deck',
+      deckBFree.status === 200 && deckBFree.json.deck.some((u) => u.id === a.json.user.id && !!u.photo), deckBFree.text.slice(0, 200));
     const likeA = await req('POST', '/api/swipe', { toId: b.json.user.id, action: 'like' }, a.json.token);
-    check('A likes B, no match yet', likeA.status === 200 && likeA.json.matched === false, likeA.text);
+    check('A (woman, Premium FREE) likes B, no match yet', likeA.status === 200 && likeA.json.matched === false, likeA.text);
     const likesBFree = await req('GET', '/api/likes', null, b.json.token);
     check('who-liked-you is premium-gated (count only)',
       likesBFree.json.count === 1 && likesBFree.json.premiumRequired === true && likesBFree.json.likes.length === 0, likesBFree.text);
+    const freeLike = await req('POST', '/api/swipe', { toId: a.json.user.id, action: 'like' }, b.json.token);
+    check('free man like -> 403 premiumRequired',
+      freeLike.status === 403 && freeLike.json.premiumRequired === true && /one-time/i.test(freeLike.json.error), freeLike.text);
+    const freeSuper = await req('POST', '/api/swipe', { toId: a.json.user.id, action: 'super' }, b.json.token);
+    check('free man super-like -> 403 premiumRequired',
+      freeSuper.status === 403 && freeSuper.json.premiumRequired === true, freeSuper.text);
+    const freePass = await req('POST', '/api/swipe', { toId: a.json.user.id, action: 'pass' }, b.json.token);
+    check('free man pass is allowed', freePass.status === 200 && freePass.json.matched === false, freePass.text);
+    const premOnEarly = await req('POST', '/api/admin/premium', { userId: b.json.user.id, premium: true }, at);
+    check('admin activates one-time premium for man', premOnEarly.status === 200 && premOnEarly.json.premium === true);
     const likeB = await req('POST', '/api/swipe', { toId: a.json.user.id, action: 'super' }, b.json.token);
     check('B super-likes A -> match', likeB.status === 200 && likeB.json.matched === true, likeB.text);
     const matchesA = await req('GET', '/api/matches', null, a.json.token);
@@ -137,8 +180,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     console.log('== premium / report / block ==');
     const cfg = await req('GET', '/api/premium/config');
-    check('premium config ₹49, razorpay placeholder off',
-      cfg.json.amountPaise === 4900 && cfg.json.razorpayConfigured === false, cfg.text);
+    check('premium config ₹49 one-time, razorpay placeholder off',
+      cfg.json.amountPaise === 4900 && cfg.json.label === '₹49 one-time' && cfg.json.billing === 'one-time' &&
+      /one-time/i.test(cfg.json.note) && /girls get Premium FREE/i.test(cfg.json.note) &&
+      cfg.json.razorpayConfigured === false, cfg.text);
     check('premium config UPI id/link/qr/support',
       cfg.json.upi?.id === 'chinnuajesh@axl' && cfg.json.upi?.amount === 49 &&
       cfg.json.upi?.payLink === 'upi://pay?pa=chinnuajesh@axl&pn=Kujilimasthu&am=49&cu=INR' &&
@@ -154,6 +199,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       home.text.includes('/upi-qr.svg') && home.text.includes('support@kujilimasthu.com'));
     const premReq = await req('POST', '/api/premium/request', {}, b.json.token);
     check('premium request accepted', premReq.status === 200, premReq.text);
+    const premReqWoman = await req('POST', '/api/premium/request', {}, a.json.token);
+    check('woman premium request: already active free, no payment',
+      premReqWoman.status === 200 && premReqWoman.json.alreadyPremium === true &&
+      /FREE for girls/.test(premReqWoman.json.message), premReqWoman.text);
+    check('app page premium card: one-time + girls-free-active copy',
+      home.text.includes('Premium FREE for girls — active') && home.text.includes('one-time') &&
+      home.text.includes('Chat is Premium'));
     const premOn = await req('POST', '/api/admin/premium', { userId: b.json.user.id, premium: true }, at);
     check('admin activates premium manually', premOn.status === 200 && premOn.json.premium === true);
     const likesBPrem = await req('GET', '/api/likes', null, b.json.token);
@@ -225,10 +277,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const meDivya0 = await req('GET', '/api/me', null, divya.json.token);
     check('hide photo default OFF for new woman member',
       meDivya0.json.user.hidePhoto === false && meDivya0.json.user.photo === DIVYA_PHOTO, meDivya0.text.slice(0, 200));
+    check('approved woman Divya: effective Premium FREE, no paid flag',
+      meDivya0.json.user.premium === true && meDivya0.json.user.premiumFree === true &&
+      meDivya0.json.user.premiumPaid === false, meDivya0.text.slice(0, 250));
     const deckGopi0 = await req('GET', '/api/deck', null, gopi.json.token);
     const divyaInDeck0 = deckGopi0.json.deck.find((u) => u.id === divya.json.user.id);
     check('photo visible in deck before hiding',
       !!divyaInDeck0 && divyaInDeck0.photo === DIVYA_PHOTO && divyaInDeck0.photoHidden === false);
+    const gopiFreeLike = await req('POST', '/api/swipe', { toId: divya.json.user.id, action: 'like' }, gopi.json.token);
+    check('free man Gopi like -> 403 premiumRequired',
+      gopiFreeLike.status === 403 && gopiFreeLike.json.premiumRequired === true, gopiFreeLike.text);
+    const anithaForGopi = deckGopi0.json.deck.find((u) => u.name === 'Anitha');
+    const gopiPass = await req('POST', '/api/swipe', { toId: anithaForGopi.id, action: 'pass' }, gopi.json.token);
+    check('free man Gopi pass allowed', gopiPass.status === 200, gopiPass.text);
     const maleHide = await req('POST', '/api/profile', { hidePhoto: true }, karthik.json.token);
     check('male cannot enable hide photo', maleHide.status === 403, maleHide.text);
     const meKarthik = await req('GET', '/api/me', null, karthik.json.token);
@@ -254,6 +315,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const divyaAdmin = adminUsers.json.users.find((u) => u.id === divya.json.user.id);
     check('admin members view still sees real photo + hide flag',
       !!divyaAdmin && divyaAdmin.photo === DIVYA_PHOTO && divyaAdmin.hidePhoto === true);
+    check('admin members view indicates woman premium-free (raw flag still false)',
+      !!divyaAdmin && divyaAdmin.premium === false && divyaAdmin.premiumFree === true &&
+      divyaAdmin.effectivePremium === true && divyaAdmin.premiumRequest === false, JSON.stringify(divyaAdmin).slice(0, 250));
     // Mutual match reveals the photo.
     const likeBack = await req('POST', '/api/swipe', { toId: divya.json.user.id, action: 'like' }, karthik.json.token);
     check('match celebration shows real photo to match',
@@ -264,6 +328,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const chatKarthik = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
     check('chat profile shows real photo to match',
       chatKarthik.json.with.photo === DIVYA_PHOTO && chatKarthik.json.with.photoHidden === false, chatKarthik.text.slice(0, 200));
+    // Existing match + free member: match kept, chat gated until Premium.
+    await req('POST', '/api/admin/premium', { userId: karthik.json.user.id, premium: false }, at);
+    const freeChatSend = await req('POST', '/api/messages/' + divya.json.user.id, { text: 'hi' }, karthik.json.token);
+    check('free man chat send -> 403 premiumRequired',
+      freeChatSend.status === 403 && freeChatSend.json.premiumRequired === true, freeChatSend.text);
+    const freeChatRead = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
+    check('free man chat open/read -> 403 premiumRequired',
+      freeChatRead.status === 403 && freeChatRead.json.premiumRequired === true, freeChatRead.text);
+    const matchesFreeKarthik = await req('GET', '/api/matches', null, karthik.json.token);
+    check('free man existing match still listed (nothing deleted)',
+      matchesFreeKarthik.json.matches.some((u) => u.id === divya.json.user.id), matchesFreeKarthik.text.slice(0, 200));
+    const womanChatSend = await req('POST', '/api/messages/' + karthik.json.user.id, { text: 'Vanakkam Karthik!' }, divya.json.token);
+    check('woman (Premium FREE) can chat with match without paying',
+      womanChatSend.status === 201, womanChatSend.text);
+    await req('POST', '/api/admin/premium', { userId: karthik.json.user.id, premium: true }, at);
+    const premChatSend = await req('POST', '/api/messages/' + divya.json.user.id, { text: 'Vanakkam Divya!' }, karthik.json.token);
+    const premChatRead = await req('GET', '/api/messages/' + divya.json.user.id, null, karthik.json.token);
+    check('premium man chat send + read unlocked',
+      premChatSend.status === 201 && premChatRead.status === 200 && premChatRead.json.messages.length === 2,
+      premChatRead.text.slice(0, 200));
     // A different non-match still cannot see it.
     const deckGopi1 = await req('GET', '/api/deck', null, gopi.json.token);
     const divyaForGopi = deckGopi1.json.deck.find((u) => u.id === divya.json.user.id);
@@ -305,6 +389,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     server.kill();
     await sleep(300);
     const OLD_PHOTO = TINY_JPEG + 'OLD-DATA-PHOTO-MARKER';
+    const seedWomen = Array.from({ length: 55 }, (_, i) => ({
+      id: 'seedwoman' + String(i).padStart(15, '0'), name: 'SeedWoman' + i, email: 'seed' + i + '@test.in',
+      salt: 'x', passHash: 'x', age: 25, gender: 'woman', seeking: 'man', city: 'Chennai', bio: '', interests: [],
+      photo: TINY_JPEG + 'SEED' + i, selfie: TINY_JPEG + 'SEED' + i, pose: 'Thumbs up',
+      verifyStatus: 'approved', premium: false, premiumRequest: false, createdAt: '2026-12-22T00:00:00.000Z'
+    }));
     const oldDb = {
       users: [
         { id: 'oldwoman0000000000000001', name: 'OldWoman', email: 'oldw@test.in', salt: 'x', passHash: 'x',
@@ -314,10 +404,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         { id: 'oldman000000000000000001', name: 'OldMan', email: 'oldm@test.in', salt: 'x', passHash: 'x',
           age: 28, gender: 'man', seeking: 'woman', city: 'Madurai', bio: '', interests: [],
           photo: TINY_JPEG + 'OLDMAN', selfie: TINY_JPEG + 'OLDMAN', pose: 'Thumbs up', verifyStatus: 'approved',
-          premium: false, premiumRequest: false, createdAt: '2026-12-22T00:00:00.000Z' }
+          premium: false, premiumRequest: false, createdAt: '2026-12-22T00:00:00.000Z' },
+        { id: 'oldpremiumman00000000001', name: 'OldPremiumMan', email: 'oldp@test.in', salt: 'x', passHash: 'x',
+          age: 29, gender: 'man', seeking: 'woman', city: 'Madurai', bio: '', interests: [],
+          photo: TINY_JPEG + 'OLDPREMIUMMAN', selfie: TINY_JPEG + 'OLDPREMIUMMAN', pose: 'Thumbs up', verifyStatus: 'approved',
+          premium: true, premiumRequest: false, createdAt: '2026-12-22T00:00:00.000Z' },
+        ...seedWomen
       ],
       swipes: [], messages: [], reports: [], blocks: [],
-      sessions: { 'old-token-woman': 'oldwoman0000000000000001', 'old-token-man': 'oldman000000000000000001' },
+      sessions: { 'old-token-woman': 'oldwoman0000000000000001', 'old-token-man': 'oldman000000000000000001', 'old-token-premium-man': 'oldpremiumman00000000001' },
       passwordResets: []
     };
     fs.writeFileSync(dataFile, JSON.stringify(oldDb));
@@ -334,6 +429,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const meOld = await req('GET', '/api/me', null, 'old-token-woman');
     check('old account loads, hidePhoto defaults false, no re-registration',
       meOld.status === 200 && meOld.json.user.hidePhoto === false && meOld.json.user.photo === OLD_PHOTO, meOld.text.slice(0, 200));
+    check('old approved woman gets Premium FREE effective (no migration)',
+      meOld.json.user.premium === true && meOld.json.user.premiumFree === true && meOld.json.user.premiumPaid === false);
+    const oldFreeLike = await req('POST', '/api/swipe', { toId: 'oldwoman0000000000000001', action: 'like' }, 'old-token-man');
+    check('old free man like -> 403 premiumRequired',
+      oldFreeLike.status === 403 && oldFreeLike.json.premiumRequired === true, oldFreeLike.text);
     const deckOldMan = await req('GET', '/api/deck', null, 'old-token-man');
     const oldInDeck = deckOldMan.json.deck.find((u) => u.id === 'oldwoman0000000000000001');
     check('old member photo visible in deck as before (default off)',
@@ -344,6 +444,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       oldHide.status === 200 && oldHide.json.user.hidePhoto === true &&
       deckOldMan2.json.deck.find((u) => u.id === 'oldwoman0000000000000001')?.photo === null &&
       !deckOldMan2.text.includes('OLD-DATA-PHOTO-MARKER'));
+    let unlimitedOk = 0;
+    for (const w of seedWomen) {
+      const r = await req('POST', '/api/swipe', { toId: w.id, action: 'like' }, 'old-token-premium-man');
+      if (r.status === 200) unlimitedOk++;
+    }
+    check('premium man unlimited likes (55 likes, no 50/day cap)', unlimitedOk === 55, 'ok=' + unlimitedOk);
 
     console.log('== automatic backups ==');
     await sleep(1300); // let at least one interval backup fire after startup
